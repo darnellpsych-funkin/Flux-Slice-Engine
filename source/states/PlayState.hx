@@ -93,6 +93,11 @@ class PlayState extends MusicBeatState
 	public var dadMap:Map<String, Character> = new Map<String, Character>();
 	public var gfMap:Map<String, Character> = new Map<String, Character>();
 
+	#if FLUX_CODENAME
+	/** Flux Slice: escenario de un mod de Codename (data/stages/<id>.xml), si la canción usa uno */
+	public var codenameStage:flux.codename.CodenameStage = null;
+	#end
+
 	#if HSCRIPT_ALLOWED
 	public var hscriptArray:Array<HScript> = [];
 	#if FLUX_SCRIPTS_ALLOWED
@@ -371,6 +376,11 @@ class PlayState extends MusicBeatState
 		curStage = SONG.stage;
 
 		var stageData:StageFile = StageData.getStageFile(curStage);
+		#if FLUX_CODENAME
+		codenameStage = flux.codename.CodenameStage.load(curStage); // Flux Slice: escenario de Codename (data/stages/<id>.xml)
+		if (codenameStage != null)
+			stageData = codenameStage.stageFile;
+		#end
 		defaultCamZoom = stageData.defaultZoom;
 		defaultStageZoom = defaultCamZoom;
 
@@ -434,6 +444,14 @@ class PlayState extends MusicBeatState
 		startCharacterPos(boyfriend);
 		boyfriendGroup.add(boyfriend);
 
+		#if FLUX_CODENAME
+		if (codenameStage != null)
+		{
+			flux.codename.CodenameCharacters.setupDeath(boyfriend);
+			codenameStage.build(this); // Flux Slice: sprites + personajes en el orden del XML de Codename
+		}
+		else
+		#end
 		if (stageData.objects != null && stageData.objects.length > 0)
 		{
 			var list:Map<String, FlxSprite> = StageData.addObjectsToState(stageData.objects, !stageData.hide_girlfriend ? gfGroup : null, dadGroup,
@@ -2721,6 +2739,7 @@ public function triggerEvent(eventName:String, value1:String, value2:String, str
 			FlxG.sound.play(Paths.sound(value1), flValue2);
 	}
 
+	#if FLUX_CODENAME flux.codename.CodenameEvents.trigger(this, eventName, value1, value2); #end // Flux Slice: eventos de Codename (Camera Zoom, Camera Flash...)
 	#if FLUX_NIGHTMAREVISION flux.nightmarevision.NMVEvents.trigger(this, eventName, value1, value2); #end // Flux Slice: eventos de NightmareVision (HUD Fade, Set Cam Zoom...) y el onTrigger de sus scripts
 	stagesFunc(function(stage:BaseStage) stage.eventCalled(eventName, value1, value2, flValue1, flValue2, strumTime));
 	callOnScripts('onEvent', [eventName, value1, value2, strumTime]);
