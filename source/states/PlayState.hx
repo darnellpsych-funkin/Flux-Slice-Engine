@@ -47,6 +47,10 @@ import crowplexus.iris.Iris;
 import crowplexus.hscript.Expr.Error as IrisError;
 import crowplexus.hscript.Printer;
 #end
+#if FLUX_SCRIPTS_ALLOWED
+import flux.scripting.FluxScript; // Flux Slice: los scripts de Flux (FluxScript...)
+import flux.scripting.FluxScriptHandler;
+#end
 
 /**
  * This is where all the Gameplay stuff happens and is managed
@@ -91,6 +95,9 @@ class PlayState extends MusicBeatState
 
 	#if HSCRIPT_ALLOWED
 	public var hscriptArray:Array<HScript> = [];
+	#if FLUX_SCRIPTS_ALLOWED
+	public var fluxScriptArray:Array<FluxScript> = []; // Flux Slice
+	#end
 	#end
 
 	public var BF_X:Float = 770;
@@ -460,6 +467,11 @@ class PlayState extends MusicBeatState
 			if (file.toLowerCase().endsWith('.hx'))
 				initHScript(folder + file);
 			#end
+
+			#if FLUX_SCRIPTS_ALLOWED
+			if (FluxScriptHandler.isSupported(file)) // Flux Slice: .flux, .fluxx...
+				initFluxScript(folder + file);
+			#end
 		}
 		#end
 
@@ -481,6 +493,7 @@ class PlayState extends MusicBeatState
 		// STAGE SCRIPTS
 		#if LUA_ALLOWED startLuasNamed('stages/' + curStage + '.lua'); #end
 		#if HSCRIPT_ALLOWED startHScriptsNamed('stages/' + curStage + '.hx'); #end
+		#if FLUX_SCRIPTS_ALLOWED startFluxScriptsNamed('stages/' + curStage); #end // Flux Slice
 
 		// CHARACTER SCRIPTS
 		if (gf != null)
@@ -613,6 +626,13 @@ class PlayState extends MusicBeatState
 		for (event in eventsPushed)
 			startHScriptsNamed('custom_events/' + event + '.hx');
 		#end
+
+		#if FLUX_SCRIPTS_ALLOWED // Flux Slice
+		for (notetype in noteTypes)
+			startFluxScriptsNamed('custom_notetypes/' + notetype);
+		for (event in eventsPushed)
+			startFluxScriptsNamed('custom_events/' + event);
+		#end
 		noteTypes = null;
 		eventsPushed = null;
 
@@ -640,6 +660,11 @@ class PlayState extends MusicBeatState
 			#if HSCRIPT_ALLOWED
 			if (file.toLowerCase().endsWith('.hx'))
 				initHScript(folder + file);
+			#end
+
+			#if FLUX_SCRIPTS_ALLOWED
+			if (FluxScriptHandler.isSupported(file)) // Flux Slice: .flux, .fluxx...
+				initFluxScript(folder + file);
 			#end
 		}
 		#end
@@ -885,6 +910,10 @@ class PlayState extends MusicBeatState
 			if (doPush)
 				initHScript(scriptFile);
 		}
+		#end
+
+		#if FLUX_SCRIPTS_ALLOWED
+		startFluxScriptsNamed('characters/' + name); // Flux Slice
 		#end
 	}
 
@@ -3896,6 +3925,17 @@ override function destroy()
 
 	hscriptArray = null;
 	#end
+
+	#if FLUX_SCRIPTS_ALLOWED // Flux Slice
+	for (script in fluxScriptArray)
+		if (script != null)
+		{
+			script.call('onDestroy');
+			script.destroy();
+		}
+	fluxScriptArray = null;
+	#if LUA_ALLOWED flux.scripting.FluxLuaFunctions.destroyAll(); #end // los runFluxScript de los .lua
+	#end
 	stagesFunc(function(stage:BaseStage) stage.destroy());
 
 	FlxG.stage.removeEventListener(KeyboardEvent.KEY_DOWN, onKeyPress);
@@ -4088,6 +4128,132 @@ public function initHScript(file:String)
 }
 #end
 
+#if FLUX_SCRIPTS_ALLOWED
+/**
+ * Flux Slice: busca `path` con cada extensión de los scripts de Flux (.flux, .fluxx...) en los mods y en assets.
+ * Ej: startFluxScriptsNamed('stages/stage') -> stages/stage.flux, stages/stage.fluxx...
+ */
+public function startFluxScriptsNamed(path:String):Bool
+{
+	var loaded:Bool = false;
+	for (ext in FluxScriptHandler.getExtensions())
+	{
+		var scriptFile:String = path + ext;
+		#if MODS_ALLOWED
+		var scriptToLoad:String = Paths.modFolders(scriptFile);
+		if (!NativeFileSystem.exists(scriptToLoad))
+			scriptToLoad = Paths.getSharedPath(scriptFile);
+		#else
+		var scriptToLoad:String = Paths.getSharedPath(scriptFile);
+		#end
+
+		if (NativeFileSystem.exists(scriptToLoad) && initFluxScript(scriptToLoad))
+			loaded = true;
+	}
+	return loaded;
+}
+
+public function initFluxScript(file:String):Bool
+{
+	for (script in fluxScriptArray)
+		if (script != null && script.active && script.origin == file)
+			return false;
+
+	var newScript:FluxScript = FluxScriptHandler.create(file);
+	if (newScript == null)
+		return false;
+
+	fluxScriptArray.push(newScript);
+	newScript.call('onCreate');
+	trace('initialized ${newScript.language} successfully: $file');
+	return true;
+}
+
+/** Hay scripts de Flux en la canción o globales (para no saltear callOnHScript sin .hx). */
+function hasFluxScripts():Bool
+	return (fluxScriptArray != null && fluxScriptArray.length > 0) || flux.scripting.FluxStateScripts.globalScripts.length > 0;
+
+public function callOnFluxScripts(funcToCall:String, args:Array<Dynamic> = null, ?ignoreStops:Bool = false, exclusions:Array<String> = null,
+		excludeValues:Array<Dynamic> = null):Dynamic
+{
+	var returnVal:Dynamic = LuaUtils.Function_Continue;
+	if (fluxScriptArray == null)
+		fluxScriptArray = [];
+	if (args == null)
+		args = [];
+	if (exclusions == null)
+		exclusions = [];
+	if (excludeValues == null)
+		excludeValues = [];
+	if (!excludeValues.contains(LuaUtils.Function_Continue))
+		excludeValues.push(LuaUtils.Function_Continue);
+
+	var closed:Array<FluxScript> = [];
+	for (script in fluxScriptArray)
+	{
+		if (script == null || !script.active)
+		{
+			closed.push(script);
+			continue;
+		}
+		if (exclusions.contains(script.origin) || !script.exists(funcToCall))
+			continue;
+
+		var myValue:Dynamic = script.call(funcToCall, args);
+		if ((myValue == LuaUtils.Function_StopHScript || myValue == LuaUtils.Function_StopAll) && !excludeValues.contains(myValue) && !ignoreStops)
+		{
+			returnVal = myValue;
+			break;
+		}
+
+		if (myValue != null && !excludeValues.contains(myValue))
+			returnVal = myValue;
+	}
+
+	for (script in closed)
+		fluxScriptArray.remove(script);
+
+	// los scripts globales (.fluxg, .fluxgx) también reciben los callbacks de la canción
+	if (flux.scripting.FluxStateScripts.forwardsToGlobals(funcToCall)
+		&& (ignoreStops || (returnVal != LuaUtils.Function_StopHScript && returnVal != LuaUtils.Function_StopAll)))
+	{
+		for (script in flux.scripting.FluxStateScripts.globalScripts.copy())
+		{
+			if (script == null || !script.active || exclusions.contains(script.origin) || !script.exists(funcToCall))
+				continue;
+
+			var myValue:Dynamic = script.call(funcToCall, args);
+			if ((myValue == LuaUtils.Function_StopHScript || myValue == LuaUtils.Function_StopAll) && !excludeValues.contains(myValue) && !ignoreStops)
+			{
+				returnVal = myValue;
+				break;
+			}
+			if (myValue != null && !excludeValues.contains(myValue))
+				returnVal = myValue;
+		}
+	}
+
+	return returnVal;
+}
+
+public function setOnFluxScripts(variable:String, arg:Dynamic, exclusions:Array<String> = null)
+{
+	if (exclusions == null)
+		exclusions = [];
+	if (fluxScriptArray != null)
+		for (script in fluxScriptArray)
+		{
+			if (script == null || exclusions.contains(script.origin))
+				continue;
+			script.set(variable, arg);
+		}
+
+	for (script in flux.scripting.FluxStateScripts.globalScripts)
+		if (script != null && script.active && !exclusions.contains(script.origin))
+			script.set(variable, arg);
+}
+#end
+
 public function callOnScripts(funcToCall:String, args:Array<Dynamic> = null, ignoreStops = false, exclusions:Array<String> = null,
 		excludeValues:Array<Dynamic> = null):Dynamic
 {
@@ -4165,7 +4331,7 @@ public function callOnHScript(funcToCall:String, args:Array<Dynamic> = null, ?ig
 	excludeValues.push(LuaUtils.Function_Continue);
 
 	var len:Int = hscriptArray.length;
-	if (len < 1)
+	if (len < 1 #if FLUX_SCRIPTS_ALLOWED && !hasFluxScripts() #end) // Flux Slice: si hay scripts de Flux, siguen abajo
 		return returnVal;
 
 	for (script in hscriptArray)
@@ -4194,6 +4360,16 @@ public function callOnHScript(funcToCall:String, args:Array<Dynamic> = null, ?ig
 		{
 			addTextToDebug('ERROR (${script.origin}: $funcToCall) - $e', FlxColor.RED);
 		}
+	}
+	#end
+
+	// Flux Slice: los scripts de Flux (FluxScript...) corren después de los .hx
+	#if FLUX_SCRIPTS_ALLOWED
+	if (ignoreStops || (returnVal != LuaUtils.Function_StopHScript && returnVal != LuaUtils.Function_StopAll))
+	{
+		var fluxValue:Dynamic = callOnFluxScripts(funcToCall, args, ignoreStops, exclusions, excludeValues);
+		if (fluxValue != null && fluxValue != LuaUtils.Function_Continue)
+			returnVal = fluxValue;
 	}
 	#end
 
@@ -4235,6 +4411,10 @@ public function setOnHScript(variable:String, arg:Dynamic, exclusions:Array<Stri
 
 		script.set(variable, arg);
 	}
+	#end
+
+	#if FLUX_SCRIPTS_ALLOWED
+	setOnFluxScripts(variable, arg, exclusions); // Flux Slice
 	#end
 }
 
