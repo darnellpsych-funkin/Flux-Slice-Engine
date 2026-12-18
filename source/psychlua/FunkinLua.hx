@@ -63,7 +63,7 @@ class FunkinLua {
 	public var callbacks:Map<String, Dynamic> = new Map<String, Dynamic>();
 	public static var customFunctions:Map<String, Dynamic> = new Map<String, Dynamic>();
 
-	public function new(scriptName:String) {
+	public function new(scriptName:String, ?code:String) { // Flux Slice: `code` = Lua ya armado (un .zs pasado a Lua)
 		lua = LuaL.newstate();
 		LuaL.openlibs(lua);
 
@@ -312,6 +312,13 @@ class FunkinLua {
 							return;
 						}
 
+				#if FLUX_ZS
+				if (flux.scripting.FluxZS.isZS(luaPath)) // Flux Slice: un .zs de ZS Engine (se pasa a Lua)
+				{
+					flux.scripting.FluxZS.start(luaPath);
+					return;
+				}
+				#end
 				new FunkinLua(luaPath);
 				return;
 			}
@@ -1600,7 +1607,7 @@ class FunkinLua {
 		#if LUAU_CLASSIC
 		if(luau != null) // Flux Slice: un .luauc corre en Luau (las funciones de arriba las busca él)
 		{
-			if(!luau.run())
+			if(!luau.run(code))
 			{
 				stop();
 				return;
@@ -1612,10 +1619,12 @@ class FunkinLua {
 		#end
 
 		try{
-			var realName = NativeFileSystem.getPathLike(scriptName);
-			var isString = realName == null;
+			var realName = code == null ? NativeFileSystem.getPathLike(scriptName) : null; // Flux Slice: con `code` no se lee el archivo
+			var isString = code == null && realName == null;
 			var result:Dynamic = null;
-			if(!isString)
+			if(code != null)
+				result = LuaL.dostring(lua, code); // Flux Slice: un .zs pasado a Lua
+			else if(!isString)
 				result = LuaL.dofile(lua, realName);
 			else
 				result = LuaL.dostring(lua, scriptName);
@@ -1815,6 +1824,9 @@ class FunkinLua {
 
 	function findScript(scriptFile:String, ext:String = '.lua')
 	{
+		#if FLUX_ZS
+		if(ext == '.lua' && scriptFile.toLowerCase().endsWith('.zs')) ext = scriptFile.substr(scriptFile.length - 3); // Flux Slice: los .zs son scripts de Lua
+		#end
 		#if LUAU_CLASSIC
 		if(ext == '.lua' && flux.scripting.FluxLuauClassic.isClassic(scriptFile)) ext = scriptFile.substr(scriptFile.length - 6); // Flux Slice: los .luauc también
 		#end

@@ -466,6 +466,10 @@ class PlayState extends MusicBeatState
 			if (flux.scripting.FluxLuauClassic.isClassic(file)) // Flux Slice: .luauc = el Lua de Psych en Luau
 				new FunkinLua(folder + file);
 			#end
+			#if FLUX_ZS
+			if (flux.scripting.FluxZS.isZS(file)) // Flux Slice: .zs de ZS Engine (se pasa a Lua)
+				flux.scripting.FluxZS.start(folder + file);
+			#end
 
 			#if HSCRIPT_ALLOWED
 			if (file.toLowerCase().endsWith('.hx'))
@@ -497,6 +501,7 @@ class PlayState extends MusicBeatState
 		// STAGE SCRIPTS
 		#if LUA_ALLOWED startLuasNamed('stages/' + curStage + '.lua'); #end
 		#if LUAU_CLASSIC startLuasNamed('stages/' + curStage + '.luauc'); #end // Flux Slice: .luauc = el Lua de Psych en Luau
+		#if FLUX_ZS flux.scripting.FluxZS.startNamed('stages/' + curStage + '.zs'); #end // Flux Slice: .zs de ZS Engine
 		#if HSCRIPT_ALLOWED startHScriptsNamed('stages/' + curStage + '.hx'); #end
 		#if FLUX_SCRIPTS_ALLOWED startFluxScriptsNamed('stages/' + curStage); #end // Flux Slice
 
@@ -630,6 +635,12 @@ class PlayState extends MusicBeatState
 		for (event in eventsPushed)
 			startLuasNamed('custom_events/' + event + '.luauc');
 		#end
+		#if FLUX_ZS // Flux Slice: .zs de ZS Engine
+		for (notetype in noteTypes)
+			flux.scripting.FluxZS.startNamed('custom_notetypes/' + notetype + '.zs');
+		for (event in eventsPushed)
+			flux.scripting.FluxZS.startNamed('custom_events/' + event + '.zs');
+		#end
 
 		#if HSCRIPT_ALLOWED
 		for (notetype in noteTypes)
@@ -670,6 +681,10 @@ class PlayState extends MusicBeatState
 			#if LUAU_CLASSIC
 			if (flux.scripting.FluxLuauClassic.isClassic(file)) // Flux Slice: .luauc = el Lua de Psych en Luau
 				new FunkinLua(folder + file);
+			#end
+			#if FLUX_ZS
+			if (flux.scripting.FluxZS.isZS(file)) // Flux Slice: .zs de ZS Engine (se pasa a Lua)
+				flux.scripting.FluxZS.start(folder + file);
 			#end
 
 			#if HSCRIPT_ALLOWED
@@ -899,6 +914,9 @@ class PlayState extends MusicBeatState
 		#end
 		#if LUAU_CLASSIC
 		startLuasNamed('characters/' + name + '.luauc'); // Flux Slice: .luauc = el Lua de Psych en Luau
+		#end
+		#if FLUX_ZS
+		flux.scripting.FluxZS.startNamed('characters/' + name + '.zs'); // Flux Slice: .zs de ZS Engine
 		#end
 
 		// HScript
