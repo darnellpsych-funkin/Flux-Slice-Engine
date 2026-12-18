@@ -28,6 +28,7 @@ class MasterEditorMenu extends MusicBeatState
 		#end
 		'Note Splash Editor', 
 		'Result Preview Menu'
+		#if (VISUALSCRIPT_ALLOWED && desktop) , 'Visual Script Editor' #end // Flux Slice: el editor de nodos de Visual Script
 	];
 	var menu:AlphabetMenu;
 	private var modDir:ModSelector;
@@ -131,6 +132,10 @@ class MasterEditorMenu extends MusicBeatState
 				case 'Usermess the game':{
 					UserErrorSubstate.makeMessage("The devs are too stupid and they write way too long errors","Skill issue :/");
 				}
+				#end
+				#if (VISUALSCRIPT_ALLOWED && desktop)
+				case 'Visual Script Editor': // Flux Slice
+					MusicBeatState.switchState(new flux.visualscript.VisualScriptEditor());
 				#end
 				case 'Result Preview Menu':
 					MusicBeatState.switchState(new ResultPreviewMenu());
