@@ -129,6 +129,9 @@ class Mods
 				if(folder != null && !foldersToCheck.contains(folder)) foldersToCheck.push(folder);
 
 			}
+			#if FLUX_NIGHTMAREVISION
+			flux.nightmarevision.FluxNightmareVision.addDirectories(foldersToCheck, fileToFind); // Flux Slice: data/events, songs/<canción>/... de los mods de NightmareVision
+			#end
 		}
 		#end
 		return foldersToCheck;
@@ -149,7 +152,15 @@ class Mods
 			}
 		}
 		// Flux Slice: los mods de V-Slice no traen pack.json: el nombre y la descripción salen de _polymod_meta.json
-		else return flux.vslice.FluxPolymodPack.getPack(folder);
+		// (y los de NightmareVision, de meta.json)
+		else
+		{
+			var pack:Dynamic = flux.vslice.FluxPolymodPack.getPack(folder);
+			#if FLUX_NIGHTMAREVISION
+			if(pack == null) pack = flux.nightmarevision.FluxNightmareVision.getPack(folder);
+			#end
+			return pack;
+		}
 		#end
 		return null;
 	}

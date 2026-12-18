@@ -948,6 +948,15 @@ class ModItem extends FlxSpriteGroup
 				file = Paths.mods('$folder/_polymod_icon.png');
 				isPixel = false;
 			}
+			#if FLUX_NIGHTMAREVISION
+			// Flux Slice: o el de los mods de NightmareVision ("iconFile" de meta.json)
+			var nmvIcon:String = bmp == null ? flux.nightmarevision.FluxNightmareVision.iconPath(folder) : null;
+			if (nmvIcon != null && (bmp = flux.vslice.FluxPolymodPack.loadIcon(nmvIcon)) != null)
+			{
+				file = nmvIcon;
+				isPixel = false;
+			}
+			#end
 		}
 
 		if (bmp != null)
