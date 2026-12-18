@@ -30,6 +30,13 @@ using StringTools;
  *  - Estados nuevos: `switchState('MiMenu')` (desde un .hxs) abre
  *    `states/MiMenu.hxs` como un menú propio, aunque no exista en el código.
  *
+ *  - Substates (Flux Slice): `states/<NombreDelSubstate>` también, por ejemplo
+ *    `states/FreeplayState.flux` (en P-Slice el freeplay es un substate encima de
+ *    MainMenuState), `states/PauseSubState.flux` o `states/GameOverSubstate.flux`.
+ *    Se cargan en el primer update del substate; `game`, `add` y `getProperty` son
+ *    del substate. Funciones: onCreate, onCreatePost, onUpdate(elapsed),
+ *    onUpdatePost(elapsed), onStepHit(step), onBeatHit(beat) y onDestroy.
+ *
  * Se buscan en las mismas carpetas que usa Psych: assets/shared, mods/,
  * los mods globales y el mod actual.
  */
@@ -73,6 +80,7 @@ class FluxStateScripts
 
 	static function onPreStateSwitch():Void
 	{
+		#if FLUX_SLICE destroySubStateScripts(); #end
 		for (script in stateScripts)
 			if (script != null && script.active)
 			{
@@ -95,6 +103,12 @@ class FluxStateScripts
 		var name:String = stateNameOf(state);
 		if (name == null || Std.isOfType(state, states.PlayState))
 			return;
+		#if FLUX_SLICE
+		// el states.FreeplayState de P-Slice solo abre MainMenuState con el freeplay (un substate),
+		// que es el que carga states/FreeplayState
+		if (Std.isOfType(state, states.FreeplayState))
+			return;
+		#end
 		for (file in findStateFiles(name))
 		{
 			var script:FluxScript = FluxScriptHandler.create(file);
@@ -139,6 +153,94 @@ class FluxStateScripts
 		if (state == FlxG.state)
 			callGlobals('onStepHit', [step]);
 	}
+
+	#if FLUX_SLICE
+	// ----- Substates (Flux Slice): states/<Substate>, los llama MusicBeatSubstate -----
+
+	static var subStateScripts:Map<FlxState, Array<FluxScript>> = new Map<FlxState, Array<FluxScript>>();
+
+	/** Al empezar cada update del substate: la primera vez carga sus scripts. */
+	public static function onSubStateUpdate(sub:FlxState, elapsed:Float):Void
+	{
+		var scripts:Array<FluxScript> = subStateScripts.get(sub);
+		if (scripts == null)
+			scripts = loadSubStateScripts(sub);
+		callList(scripts, 'onUpdate', [elapsed]);
+	}
+
+	public static function onSubStateUpdatePost(sub:FlxState, elapsed:Float):Void
+		callList(subStateScripts.get(sub), 'onUpdatePost', [elapsed]);
+
+	/** Cuando el substate cambia de step (y de beat cada 4 steps). */
+	public static function onSubStateStepHit(sub:FlxState, step:Int, beat:Int):Void
+	{
+		var scripts:Array<FluxScript> = subStateScripts.get(sub);
+		callList(scripts, 'onStepHit', [step]);
+		if (step % 4 == 0)
+			callList(scripts, 'onBeatHit', [beat]);
+	}
+
+	/** Al destruirse el substate. */
+	public static function onSubStateDestroy(sub:FlxState):Void
+	{
+		var scripts:Array<FluxScript> = subStateScripts.get(sub);
+		if (scripts == null)
+			return;
+		subStateScripts.remove(sub);
+		destroyList(scripts);
+	}
+
+	static function loadSubStateScripts(sub:FlxState):Array<FluxScript>
+	{
+		var scripts:Array<FluxScript> = [];
+		subStateScripts.set(sub, scripts);
+		var files:Array<String> = findStateFiles(stateNameOf(sub));
+		if (files.length == 0)
+			return scripts;
+
+		FluxScriptHandler.targetState = sub; // game, add, getProperty... del substate
+		try
+		{
+			for (file in files)
+			{
+				var script:FluxScript = FluxScriptHandler.create(file);
+				if (script != null)
+					scripts.push(script);
+			}
+		}
+		catch (e:Dynamic)
+		{
+			FluxScriptHandler.targetState = null;
+			throw e;
+		}
+		FluxScriptHandler.targetState = null;
+		callList(scripts, 'onCreate', []);
+		callList(scripts, 'onCreatePost', []);
+		return scripts;
+	}
+
+	static function destroySubStateScripts():Void
+	{
+		var lists:Array<Array<FluxScript>> = [for (scripts in subStateScripts) scripts];
+		subStateScripts.clear();
+		for (scripts in lists)
+			destroyList(scripts);
+	}
+
+	static function callList(scripts:Array<FluxScript>, name:String, args:Array<Dynamic>):Void
+		if (scripts != null)
+			for (script in scripts.copy())
+				if (script != null && script.active)
+					script.call(name, args);
+
+	static function destroyList(scripts:Array<FluxScript>):Void
+		for (script in scripts)
+			if (script != null && script.active)
+			{
+				script.call('onDestroy');
+				script.destroy();
+			}
+	#end
 
 	// ----- Carga -----
 
