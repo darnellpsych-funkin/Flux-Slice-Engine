@@ -145,6 +145,10 @@ class Paths
 
 			if (NativeFileSystem.exists(mods(Mods.currentModDirectory + '/' + modKey)) || NativeFileSystem.exists(mods(modKey)))
 				return true;
+
+			// Flux Slice: el mismo archivo con otras mayúsculas (ver modFolders)
+			if (flux.mods.FluxModFiles.findInMods(modKey) != null || flux.mods.FluxModFiles.find(mods(), modKey) != null)
+				return true;
 		}
 		#end
 		return (NativeFileSystem.exists(getPath(key, type, parentFolder, false)));
@@ -292,6 +296,14 @@ class Paths
 			if (NativeFileSystem.exists(fileToCheck))
 				return fileToCheck;
 		}
+
+		// Flux Slice: el mismo archivo con otras mayúsculas (en Linux y Android importan) o una carpeta de
+		// canción escrita de otra forma ("Cool Song!" para "cool-song"), en los mods cargados o en mods/
+		var anyCase:String = flux.mods.FluxModFiles.findInMods(key);
+		if (anyCase == null)
+			anyCase = flux.mods.FluxModFiles.find(mods(), key);
+		if (anyCase != null)
+			return anyCase;
 		return checkNamedModPath(key, '');
 	}
 

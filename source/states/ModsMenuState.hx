@@ -939,6 +939,16 @@ class ModItem extends FlxSpriteGroup
 		}
 
 		var bmp:BitmapData = NativeFileSystem.getBitmap(file);	
+		if (bmp == null)
+		{
+			// Flux Slice: sin pack.png, el ícono de los mods de V-Slice (_polymod_icon.png), ya ajustado a 150x150
+			bmp = flux.vslice.FluxPolymodPack.getIcon(folder);
+			if (bmp != null)
+			{
+				file = Paths.mods('$folder/_polymod_icon.png');
+				isPixel = false;
+			}
+		}
 
 		if (bmp != null)
 		{
