@@ -47,6 +47,9 @@ import crowplexus.iris.Iris;
 import crowplexus.hscript.Expr.Error as IrisError;
 import crowplexus.hscript.Printer;
 #end
+#if FLUX_VSLICE_SCRIPTS
+import flux.vslice.modules.FluxVSliceModules; // Flux Slice: los módulos .hxc de V-Slice
+#end
 #if FLUX_SCRIPTS_ALLOWED
 import flux.scripting.FluxScript; // Flux Slice: los scripts de Flux (FluxScript...)
 import flux.scripting.FluxScriptHandler;
@@ -92,6 +95,13 @@ class PlayState extends MusicBeatState
 	public var boyfriendMap:Map<String, Character> = new Map<String, Character>();
 	public var dadMap:Map<String, Character> = new Map<String, Character>();
 	public var gfMap:Map<String, Character> = new Map<String, Character>();
+
+	#if FLUX_VSLICE_SCRIPTS
+	/** Flux Slice (módulos .hxc de V-Slice): si es false no se guarda el puntaje (currentSong.validScore / isBotPlayMode). */
+	public var fluxValidScore:Bool = true;
+	/** Flux Slice: false si alguna canción de la semana no tuvo puntaje válido (no se guarda el de la semana). */
+	public static var fluxCampaignValid:Bool = true;
+	#end
 
 	#if FLUX_VSLICE
 	/** Flux Slice: escenario de un mod de V-Slice (data/stages/<id>.json), si la canción usa uno */
@@ -768,6 +778,7 @@ class PlayState extends MusicBeatState
 		stagesFunc(function(stage:BaseStage) stage.createPost());
 
 		callOnScripts('onCreatePost');
+		#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onSongLoaded(this); #end // Flux Slice
 
 		var splash:NoteSplash = new NoteSplash();
 		grpNoteSplashes.add(splash);
@@ -1204,14 +1215,17 @@ class PlayState extends MusicBeatState
 		seenCutscene = true;
 		inCutscene = false;
 		var ret:Dynamic = callOnScripts('onStartCountdown', null, true);
-		if (ret != LuaUtils.Function_Stop)
+		if (ret != LuaUtils.Function_Stop #if FLUX_VSLICE_SCRIPTS && FluxVSliceModules.onCountdownStart(this) #end) // Flux Slice: los módulos de V-Slice
 		{
 			if (skipCountdown || startOnTime > 0)
 				skipArrowStartTween = true;
 
 			canPause = true;
-			generateStaticArrows(0);
-			generateStaticArrows(1);
+			if (strumLineNotes.length == 0) // Flux Slice: los módulos de V-Slice ya los tienen (FluxVSliceModules.onCountdownStart)
+			{
+				generateStaticArrows(0);
+				generateStaticArrows(1);
+			}
 			for (i in 0...playerStrums.length)
 			{
 				setOnScripts('defaultPlayerStrumX' + i, playerStrums.members[i].x);
@@ -1298,6 +1312,7 @@ class PlayState extends MusicBeatState
 				stagesFunc(function(stage:BaseStage) stage.countdownTick(tick, swagCounter));
 				callOnLuas('onCountdownTick', [swagCounter]);
 				callOnHScript('onCountdownTick', [tick, swagCounter]);
+				#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onCountdownStep(this, swagCounter); #end // Flux Slice
 
 				swagCounter += 1;
 			}, 5);
@@ -1538,6 +1553,7 @@ class PlayState extends MusicBeatState
 		#end
 		setOnScripts('songLength', songLength);
 		callOnScripts('onSongStart');
+		#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onSongStart(this); #end // Flux Slice
 	}
 
 	private var noteTypes:Array<String> = [];
@@ -1970,6 +1986,7 @@ override function closeSubState()
 
 		paused = false;
 		callOnScripts('onResume');
+		#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onResume(this); #end // Flux Slice
 		resetRPC(startTimer != null && startTimer.finished);
 	}
 }
@@ -2090,7 +2107,7 @@ override public function update(elapsed:Float)
 		&& canPause)
 	{
 		var ret:Dynamic = callOnScripts('onPause', null, true);
-		if (ret != LuaUtils.Function_Stop)
+		if (ret != LuaUtils.Function_Stop #if FLUX_VSLICE_SCRIPTS && FluxVSliceModules.onPause(this) #end) // Flux Slice
 		{
 			openPauseMenu();
 		}
@@ -2186,6 +2203,7 @@ override public function update(elapsed:Float)
 				dunceNote.strumTime
 			]);
 			callOnHScript('onSpawnNote', [dunceNote]);
+			#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onNoteIncoming(this, dunceNote); #end // Flux Slice
 
 			var index:Int = unspawnNotes.indexOf(dunceNote);
 			unspawnNotes.splice(index, 1);
@@ -2403,7 +2421,7 @@ function doDeathCheck(?skipHealthCheck:Bool = false)
 	if (((skipHealthCheck && instakillOnMiss) || health <= 0) && !practiceMode && !isDead && gameOverTimer == null)
 	{
 		var ret:Dynamic = callOnScripts('onGameOver', null, true);
-		if (ret != LuaUtils.Function_Stop)
+		if (ret != LuaUtils.Function_Stop #if FLUX_VSLICE_SCRIPTS && FluxVSliceModules.onGameOver(this) #end) // Flux Slice
 		{
 			FlxG.animationTimeScale = 1;
 			boyfriend.stunned = true;
@@ -2490,6 +2508,16 @@ public function triggerEvent(eventName:String, value1:String, value2:String, str
 		flValue1 = null;
 	if (Math.isNaN(flValue2))
 		flValue2 = null;
+
+	#if FLUX_VSLICE_SCRIPTS
+	// Flux Slice: los módulos de V-Slice lo reciben primero; si lo cancelan Psych no hace su parte
+	if (!FluxVSliceModules.onSongEvent(this, eventName, value1, value2, strumTime))
+	{
+		stagesFunc(function(stage:BaseStage) stage.eventCalled(eventName, value1, value2, flValue1, flValue2, strumTime));
+		callOnScripts('onEvent', [eventName, value1, value2, strumTime]);
+		return;
+	}
+	#end
 
 	switch (eventName)
 	{
@@ -2937,6 +2965,10 @@ public function endSong()
 	#end
 
 	var ret:Dynamic = callOnScripts('onEndSong', null, true);
+	#if FLUX_VSLICE_SCRIPTS
+	if (ret != LuaUtils.Function_Stop && !transitioning && !FluxVSliceModules.onSongEnd(this)) ret = LuaUtils.Function_Stop; // Flux Slice
+	if (!fluxValidScore) fluxCampaignValid = false;
+	#end
 	var accPts = ratingPercent * totalPlayed;
 	if (ret != LuaUtils.Function_Stop && !transitioning)
 	{
@@ -2978,6 +3010,7 @@ public function endSong()
 				var percent:Float = ratingPercent;
 				if (Math.isNaN(percent))
 					percent = 0;
+				#if FLUX_VSLICE_SCRIPTS if (fluxValidScore) #end // Flux Slice: un módulo de V-Slice puede no dejar guardar el puntaje
 				Highscore.saveScore(SONG.song, songScore, storyDifficulty, percent, songMisses == 0);
 			}
 			#end
@@ -3001,6 +3034,7 @@ public function endSong()
 
 					var weekAccuracy = FlxMath.bound(campaignSaveData.accPoints / campaignSaveData.totalNotesHit, 0, 1);
 					var comboBreakCount = campaignSaveData.missed+campaignSaveData.bad+campaignSaveData.shit;
+					#if FLUX_VSLICE_SCRIPTS if (fluxCampaignValid) #end // Flux Slice
 					Highscore.saveWeekScore(WeekData.getWeekFileName(), campaignScore, storyDifficulty, weekAccuracy, comboBreakCount == 0);
 
 					FlxG.save.data.weekCompleted = StoryMenuState.weekCompleted;
@@ -3052,6 +3086,7 @@ public function endSong()
 				if (Math.isNaN(percent))
 					percent = 0;
 				var comboBreakCount = tempActiveTallises.missed+tempActiveTallises.bad+tempActiveTallises.shit;
+				#if FLUX_VSLICE_SCRIPTS if (fluxValidScore) #end // Flux Slice
 				Highscore.saveScore(SONG.song, songScore, storyDifficulty, percent, comboBreakCount == 0);
 			}
 			#end
@@ -3630,6 +3665,9 @@ private function keysCheck():Void
 
 function noteMiss(daNote:Note):Void
 { // You didn't hit the key and let it go offscreen, also used by Hurt Notes
+	#if FLUX_VSLICE_SCRIPTS
+	if (!FluxVSliceModules.onNoteMiss(this, daNote)) return; // Flux Slice: un módulo de V-Slice lo canceló
+	#end
 	// Dupe note remove
 	notes.forEachAlive(function(note:Note)
 	{
@@ -3663,6 +3701,9 @@ function noteMissPress(direction:Int = 1):Void // You pressed a key when there w
 {
 	if (ClientPrefs.data.ghostTapping)
 		return; // fuck it
+	#if FLUX_VSLICE_SCRIPTS
+	if (!FluxVSliceModules.onGhostMiss(this, direction)) return; // Flux Slice
+	#end
 
 	noteMissCommon(direction);
 	FlxG.sound.play(Paths.soundRandom('missnote', 1, 3), FlxG.random.float(0.1, 0.2));
@@ -3776,6 +3817,7 @@ function opponentNoteHit(note:Note):Void
 
 	if (result == LuaUtils.Function_Stop)
 		return;
+	#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onNoteHit(this, note); #end // Flux Slice
 
 	if (songName != 'tutorial')
 		camZooming = true;
@@ -3849,6 +3891,9 @@ public function goodNoteHit(note:Note):Void
 
 	if (result == LuaUtils.Function_Stop)
 		return;
+	#if FLUX_VSLICE_SCRIPTS
+	if (!FluxVSliceModules.onNoteHit(this, note)) return; // Flux Slice: un módulo de V-Slice lo canceló
+	#end
 
 	note.wasGoodHit = true;
 
@@ -4080,6 +4125,7 @@ override function stepHit()
 	#if FLUX_VSLICE if (vsliceStage != null) vsliceStage.stepHit(curStep); #end // Flux Slice: los props de V-Slice bailan
 	setOnScripts('curStep', curStep);
 	callOnScripts('onStepHit');
+	#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onStepHit(this, curBeat, curStep); #end // Flux Slice
 }
 
 var lastBeatHit:Int = -1;
@@ -4114,6 +4160,7 @@ override function beatHit()
 
 	setOnScripts('curBeat', curBeat);
 	callOnScripts('onBeatHit');
+	#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onBeatHit(this, curBeat, curStep); #end // Flux Slice
 }
 
 public function characterBopper(beat:Int):Void
