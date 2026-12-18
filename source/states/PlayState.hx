@@ -93,6 +93,10 @@ class PlayState extends MusicBeatState
 	public var dadMap:Map<String, Character> = new Map<String, Character>();
 	public var gfMap:Map<String, Character> = new Map<String, Character>();
 
+	#if FLUX_VSLICE
+	/** Flux Slice: escenario de un mod de V-Slice (data/stages/<id>.json), si la canción usa uno */
+	public var vsliceStage:flux.vslice.FluxVSliceStage = null;
+	#end
 	#if FLUX_CODENAME
 	/** Flux Slice: escenario de un mod de Codename (data/stages/<id>.xml), si la canción usa uno */
 	public var codenameStage:flux.codename.CodenameStage = null;
@@ -376,10 +380,18 @@ class PlayState extends MusicBeatState
 		curStage = SONG.stage;
 
 		var stageData:StageFile = StageData.getStageFile(curStage);
+		#if FLUX_VSLICE
+		vsliceStage = flux.vslice.FluxVSliceStage.load(curStage); // Flux Slice: escenario de V-Slice (data/stages/<id>.json)
+		if (vsliceStage != null)
+			stageData = vsliceStage.stageFile(SONG);
+		#end
 		#if FLUX_CODENAME
-		codenameStage = flux.codename.CodenameStage.load(curStage); // Flux Slice: escenario de Codename (data/stages/<id>.xml)
-		if (codenameStage != null)
-			stageData = codenameStage.stageFile;
+		if (#if FLUX_VSLICE vsliceStage == null #else true #end)
+		{
+			codenameStage = flux.codename.CodenameStage.load(curStage); // Flux Slice: escenario de Codename (data/stages/<id>.xml)
+			if (codenameStage != null)
+				stageData = codenameStage.stageFile;
+		}
 		#end
 		defaultCamZoom = stageData.defaultZoom;
 		defaultStageZoom = defaultCamZoom;
@@ -444,6 +456,12 @@ class PlayState extends MusicBeatState
 		startCharacterPos(boyfriend);
 		boyfriendGroup.add(boyfriend);
 
+		#if FLUX_VSLICE
+		flux.vslice.FluxVSliceCharacters.setupDeath(boyfriend);
+		if (vsliceStage != null)
+			vsliceStage.build(this); // Flux Slice: props + personajes de V-Slice ordenados por zIndex
+		else
+		#end
 		#if FLUX_CODENAME
 		if (codenameStage != null)
 		{
@@ -1007,6 +1025,13 @@ class PlayState extends MusicBeatState
 
 	function startCharacterPos(char:Character, ?gfCheck:Bool = false)
 	{
+		#if FLUX_VSLICE
+		if (vsliceStage != null)
+		{
+			vsliceStage.placeCharacter(char, char.isPlayer ? 'bf' : (gfCheck ? 'dad' : 'gf')); // Flux Slice: el lugar del personaje en el escenario de V-Slice
+			return;
+		}
+		#end
 		if (gfCheck && char.curCharacter.startsWith('gf'))
 		{ // IF DAD IS GIRLFRIEND, HE GOES TO HER POSITION
 			char.setPosition(GF_X, GF_Y);
@@ -1541,6 +1566,19 @@ class PlayState extends MusicBeatState
 		opponentVocals = new FlxSound();
 		try
 		{
+			#if FLUX_VSLICE
+			if (songData.needsVoices && flux.vslice.FluxVSlice.isVSlice(songData))
+			{
+				// Flux Slice: voces con los nombres de V-Slice (Voices-bf.ogg, Voices-dad-erect.ogg...)
+				var playerVocals = flux.vslice.FluxVSlice.voices(songData, true);
+				if (playerVocals != null)
+					vocals.loadEmbedded(playerVocals);
+				var oppVocals = flux.vslice.FluxVSlice.voices(songData, false);
+				if (oppVocals != null)
+					opponentVocals.loadEmbedded(oppVocals);
+			}
+			else
+			#end
 			if (songData.needsVoices)
 			{
 				var sng_name = Paths.formatToSongPath(songData.song); // !
@@ -1581,6 +1619,11 @@ class PlayState extends MusicBeatState
 		inst = new FlxSound();
 		try
 		{
+			#if FLUX_VSLICE
+			if (altInstrumentals == null && flux.vslice.FluxVSlice.isVSlice(songData))
+				inst.loadEmbedded(flux.vslice.FluxVSlice.inst(songData)); // Flux Slice: Inst-erect.ogg, Inst-pico.ogg... de V-Slice
+			else
+			#end
 			inst.loadEmbedded(Paths.inst(altInstrumentals ?? songData.song));
 		}
 		catch (e:Dynamic)
@@ -2739,6 +2782,7 @@ public function triggerEvent(eventName:String, value1:String, value2:String, str
 			FlxG.sound.play(Paths.sound(value1), flValue2);
 	}
 
+	#if FLUX_VSLICE flux.vslice.FluxVSliceEvents.trigger(this, eventName, value1, value2); #end // Flux Slice: eventos de V-Slice (ZoomCamera, SetCameraBop, SetHealthIcon, Subtitles...)
 	#if FLUX_CODENAME flux.codename.CodenameEvents.trigger(this, eventName, value1, value2); #end // Flux Slice: eventos de Codename (Camera Zoom, Camera Flash...)
 	#if FLUX_NIGHTMAREVISION flux.nightmarevision.NMVEvents.trigger(this, eventName, value1, value2); #end // Flux Slice: eventos de NightmareVision (HUD Fade, Set Cam Zoom...) y el onTrigger de sus scripts
 	stagesFunc(function(stage:BaseStage) stage.eventCalled(eventName, value1, value2, flValue1, flValue2, strumTime));
@@ -3996,6 +4040,13 @@ override function destroy()
 	fluxScriptArray = null;
 	#if LUA_ALLOWED flux.scripting.FluxLuaFunctions.destroyAll(); #end // los runFluxScript de los .lua
 	#end
+	#if FLUX_VSLICE
+	if (vsliceStage != null) // Flux Slice
+	{
+		vsliceStage.destroy();
+		vsliceStage = null;
+	}
+	#end
 	stagesFunc(function(stage:BaseStage) stage.destroy());
 
 	FlxG.stage.removeEventListener(KeyboardEvent.KEY_DOWN, onKeyPress);
@@ -4026,6 +4077,7 @@ override function stepHit()
 	}
 
 	lastStepHit = curStep;
+	#if FLUX_VSLICE if (vsliceStage != null) vsliceStage.stepHit(curStep); #end // Flux Slice: los props de V-Slice bailan
 	setOnScripts('curStep', curStep);
 	callOnScripts('onStepHit');
 }

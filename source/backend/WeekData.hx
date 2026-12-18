@@ -137,6 +137,10 @@ class WeekData {
 		}
 		#end
 
+		#if FLUX_VSLICE
+		// Flux Slice: semanas de mods de V-Slice (data/levels/*.json)
+		flux.vslice.FluxVSliceWeeks.addLevels(directories, originalLength, isStoryMode);
+		#end
 		#if FLUX_CODENAME
 		// Flux Slice: semanas de mods de Codename (data/weeks/weeks/*.xml)
 		flux.codename.CodenameWeeks.addWeeks(directories, originalLength, isStoryMode);

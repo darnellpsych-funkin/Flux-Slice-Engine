@@ -8,6 +8,10 @@ class MenuItem extends FlxSprite
 	{
 		super(x, y);
 		var titleImage:String = 'storymenu/' + weekName;
+		#if FLUX_VSLICE
+		var vsliceTitle:String = flux.vslice.FluxVSliceWeeks.titleAssetFor(weekName); // Flux Slice: título de un level de V-Slice
+		if (vsliceTitle != null) titleImage = vsliceTitle;
+		#end
 		#if FLUX_CODENAME
 		var codenameTitle:String = flux.codename.CodenameWeeks.titleAssetFor(weekName); // Flux Slice: título de una semana de Codename
 		if (codenameTitle != null) titleImage = codenameTitle;

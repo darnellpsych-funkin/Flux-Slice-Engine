@@ -147,9 +147,16 @@ class Song
 
 		if(NativeFileSystem.exists(_lastPath))
 			rawData = NativeFileSystem.getContent(_lastPath);
-		#if MOONCHART_ALLOWED
+		#if (FLUX_VSLICE || MOONCHART_ALLOWED)
 		else
 		{
+			#if FLUX_VSLICE
+			// Flux Slice: si no hay chart de Psych, probar con el formato de V-Slice (data/songs/...)
+			var vsliceSong:SwagSong = flux.vslice.FluxVSlice.getChart(jsonInput, folder);
+			if(vsliceSong != null)
+				return vsliceSong;
+			#end
+			#if MOONCHART_ALLOWED
 			// Flux Slice: charts de osu!mania, StepMania, Quaver y Codename (Moonchart)
 			var moonSong:SwagSong = flux.moonchart.FluxMoonchart.getChart(jsonInput, folder);
 			if(moonSong != null)
@@ -157,6 +164,7 @@ class Song
 				_lastPath = flux.moonchart.FluxMoonchart.lastChartPath; // el editor guarda al lado del original
 				return moonSong;
 			}
+			#end
 		}
 		#end
 
