@@ -145,6 +145,10 @@ class WeekData {
 		// Flux Slice: semanas de mods de Codename (data/weeks/weeks/*.xml)
 		flux.codename.CodenameWeeks.addWeeks(directories, originalLength, isStoryMode);
 		#end
+		#if FLUX_DAVE
+		// Flux Slice: canciones de mods de Dave Engine (data/songs/<id>/<id>-metadata.json), en Freeplay
+		flux.dave.FluxDave.addWeeks(directories, originalLength, isStoryMode);
+		#end
 		#if FLUX_NIGHTMAREVISION
 		// Flux Slice: semanas de mods de NightmareVision (data/weeks/*.json)
 		flux.nightmarevision.FluxNightmareVision.addWeeks(directories, originalLength);

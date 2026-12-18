@@ -96,6 +96,13 @@ class PlayState extends MusicBeatState
 	public var dadMap:Map<String, Character> = new Map<String, Character>();
 	public var gfMap:Map<String, Character> = new Map<String, Character>();
 
+	/** Flux Slice: un script puede forzar el ghost tapping (null = la opción del jugador). Lo usan los módulos de Dave Engine. */
+	public var ghostTappingOverride:Null<Bool> = null;
+
+	/** Flux Slice: si el ghost tapping está activo (la opción, o lo que pidió un script). */
+	public function ghostTappingEnabled():Bool
+		return ghostTappingOverride != null ? ghostTappingOverride : ClientPrefs.data.ghostTapping;
+
 	#if FLUX_VSLICE_SCRIPTS
 	/** Flux Slice (módulos .hxc de V-Slice): si es false no se guarda el puntaje (currentSong.validScore / isBotPlayMode). */
 	public var fluxValidScore:Bool = true;
@@ -110,6 +117,10 @@ class PlayState extends MusicBeatState
 	#if FLUX_CODENAME
 	/** Flux Slice: escenario de un mod de Codename (data/stages/<id>.xml), si la canción usa uno */
 	public var codenameStage:flux.codename.CodenameStage = null;
+	#end
+	#if FLUX_DAVE_SCRIPTS
+	/** Flux Slice: escenario de Dave Engine (data/stages/<id>.json + su .hxc), o el que manda los eventos a sus personajes */
+	public var daveStage:flux.dave.FluxDaveStage = null;
 	#end
 
 	#if HSCRIPT_ALLOWED
@@ -403,6 +414,19 @@ class PlayState extends MusicBeatState
 				stageData = codenameStage.stageFile;
 		}
 		#end
+		#if FLUX_DAVE_SCRIPTS
+		// Flux Slice: en las canciones de Dave Engine sus personajes y escenarios van antes que los del juego base (bf, gf, stage...)
+		flux.dave.DaveCharacters.preferDave = flux.dave.FluxDave.isDaveSong(SONG);
+		flux.dave.FluxDaveStage.resetSong();
+		// los SongModule de la canción (scripts/modules/), antes del escenario y los personajes como en Dave
+		flux.dave.DaveModules.startSong(flux.dave.DaveCharacters.preferDave ? (Song.loadedSongName != null ? Song.loadedSongName : SONG.song) : null);
+		if (#if FLUX_VSLICE vsliceStage == null && #end #if FLUX_CODENAME codenameStage == null && #end true)
+		{
+			daveStage = flux.dave.FluxDaveStage.load(curStage); // escenario de Dave Engine (data/stages/<id>.json + scripts/stages/<id>.hxc)
+			if (daveStage != null)
+				stageData = daveStage.stageFile;
+		}
+		#end
 		defaultCamZoom = stageData.defaultZoom;
 		defaultStageZoom = defaultCamZoom;
 
@@ -438,6 +462,7 @@ class PlayState extends MusicBeatState
 		dadGroup = new FlxSpriteGroup(DAD_X, DAD_Y);
 		gfGroup = new FlxSpriteGroup(GF_X, GF_Y);
 
+		#if FLUX_DAVE_SCRIPTS if (daveStage == null) #end // Flux Slice: los props del escenario de Dave ya están
 		EventLoader.addstage(curStage);
 		if (isPixelStage)
 			introSoundsSuffix = '-pixel';
@@ -466,10 +491,20 @@ class PlayState extends MusicBeatState
 		startCharacterPos(boyfriend);
 		boyfriendGroup.add(boyfriend);
 
+		#if FLUX_DAVE_SCRIPTS
+		flux.dave.DaveCharacters.setupDeath(boyfriend); // Flux Slice: el deathSkin del jugador de Dave Engine
+		flux.dave.DaveCharacters.fixGirlfriend(this); // la GF de Dave: la del escenario (gfOverride) o el gfSkin del jugador
+		flux.dave.DaveCharacters.applyOverrides(this); // dadOverride / bfOverride de los SongModule de Dave
+		#end
 		#if FLUX_VSLICE
 		flux.vslice.FluxVSliceCharacters.setupDeath(boyfriend);
 		if (vsliceStage != null)
 			vsliceStage.build(this); // Flux Slice: props + personajes de V-Slice ordenados por zIndex
+		else
+		#end
+		#if FLUX_DAVE_SCRIPTS
+		if (daveStage != null)
+			daveStage.build(this); // Flux Slice: props + personajes de Dave Engine ordenados por zIndex
 		else
 		#end
 		#if FLUX_CODENAME
@@ -494,6 +529,10 @@ class PlayState extends MusicBeatState
 			add(dadGroup);
 			add(boyfriendGroup);
 		}
+		#if FLUX_DAVE_SCRIPTS
+		if (daveStage == null) daveStage = flux.dave.FluxDaveStage.forCharacters(this); // Flux Slice: eventos para los personajes de Dave Engine
+		flux.dave.DaveModules.DavePreloader.flush(this); // los Preloader.cacheCharacter de los SongModule (ya hay personajes)
+		#end
 
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
 		// "SCRIPTS FOLDER" SCRIPTS
@@ -763,7 +802,7 @@ class PlayState extends MusicBeatState
 		// PRECACHING THINGS THAT GET USED FREQUENTLY TO AVOID LAGSPIKES
 		if (ClientPrefs.data.hitsoundVolume > 0)
 			Paths.sound('hitsound');
-		if (!ClientPrefs.data.ghostTapping)
+		if (!ghostTappingEnabled()) // Flux Slice: ghostTappingEnabled()
 			for (i in 1...4)
 				Paths.sound('missnote$i');
 		Paths.image('alphabet');
@@ -1036,6 +1075,9 @@ class PlayState extends MusicBeatState
 
 	function startCharacterPos(char:Character, ?gfCheck:Bool = false)
 	{
+		#if FLUX_DAVE_SCRIPTS
+		if (daveStage != null) daveStage.placeCharacter(char, char.isPlayer ? 'bf' : (gfCheck ? 'dad' : 'gf')); // Flux Slice: onCharacterAdd del escenario de Dave
+		#end
 		#if FLUX_VSLICE
 		if (vsliceStage != null)
 		{
@@ -2165,8 +2207,11 @@ override public function update(elapsed:Float)
 
 	if (camZooming)
 	{
-		FlxG.camera.zoom = FlxMath.lerp(defaultCamZoom, FlxG.camera.zoom, Math.exp(-elapsed * 3.125 * camZoomingDecay * playbackRate));
-		camHUD.zoom = FlxMath.lerp(1, camHUD.zoom, Math.exp(-elapsed * 3.125 * camZoomingDecay * playbackRate));
+		// Flux Slice: canWorldZoom de Dave (game.camGameZoom / camHUDZoom)
+		if (#if FLUX_DAVE_SCRIPTS flux.dave.DaveAdapter.worldZoom(this, true) #else true #end)
+			FlxG.camera.zoom = FlxMath.lerp(defaultCamZoom, FlxG.camera.zoom, Math.exp(-elapsed * 3.125 * camZoomingDecay * playbackRate));
+		if (#if FLUX_DAVE_SCRIPTS flux.dave.DaveAdapter.worldZoom(this, false) #else true #end)
+			camHUD.zoom = FlxMath.lerp(1, camHUD.zoom, Math.exp(-elapsed * 3.125 * camZoomingDecay * playbackRate));
 	}
 
 	FlxG.watch.addQuick("secShit", curSection);
@@ -2840,6 +2885,7 @@ public function moveCameraSection(?sec:Null<Int>):Void
 		callOnScripts('onMoveCamera', ['dad']);
 	else
 		callOnScripts('onMoveCamera', ['boyfriend']);
+	#if FLUX_DAVE_SCRIPTS flux.dave.FluxDaveStage.cameraMoved(isDad, true); #end // Flux Slice: onCameraMoveSection de Dave
 }
 
 public function moveCameraToGirlfriend()
@@ -2882,6 +2928,7 @@ public function moveCamera(isDad:Bool)
 			});
 		}
 	}
+	#if FLUX_DAVE_SCRIPTS flux.dave.FluxDaveStage.cameraMoved(isDad, false); #end // Flux Slice: onCameraMove de Dave
 }
 
 public function tweenCamIn()
@@ -3512,7 +3559,7 @@ private function keyPressed(key:Int)
 	}
 	else
 	{
-		if (ClientPrefs.data.ghostTapping)
+		if (ghostTappingEnabled()) // Flux Slice: también el que pide un script
 			callOnScripts('onGhostTap', [key]);
 		else
 			noteMissPress(key);
@@ -3699,7 +3746,7 @@ function noteMiss(daNote:Note):Void
 
 function noteMissPress(direction:Int = 1):Void // You pressed a key when there was no notes to press for this key
 {
-	if (ClientPrefs.data.ghostTapping)
+	if (ghostTappingEnabled()) // Flux Slice: ghostTappingEnabled()
 		return; // fuck it
 	#if FLUX_VSLICE_SCRIPTS
 	if (!FluxVSliceModules.onGhostMiss(this, direction)) return; // Flux Slice
@@ -4092,6 +4139,9 @@ override function destroy()
 		vsliceStage = null;
 	}
 	#end
+	#if FLUX_DAVE_SCRIPTS
+	flux.dave.DaveCharacters.preferDave = false; // Flux Slice
+	#end
 	stagesFunc(function(stage:BaseStage) stage.destroy());
 
 	FlxG.stage.removeEventListener(KeyboardEvent.KEY_DOWN, onKeyPress);
@@ -4138,7 +4188,7 @@ override function beatHit()
 		return;
 	}
 	// ? Camera zoom - V-Slice condition (based on zoom freq)
-	if (camZooming && FlxG.camera.zoom < 1.35 && ClientPrefs.data.camZooms && (curBeat % camZoomingFrequency) == 0)
+	if (camZooming && FlxG.camera.zoom < 1.35 && ClientPrefs.data.camZooms && (curBeat % camZoomingFrequency) == 0 #if FLUX_DAVE_SCRIPTS && !flux.dave.DaveAdapter.handlesZoomBop(this) #end) // Flux Slice: o el de Dave (game.camGameZoom)
 	{
 		FlxG.camera.zoom += 0.015 * camZoomingMult;
 		camHUD.zoom += 0.03 * camZoomingMult;
@@ -4196,7 +4246,7 @@ override function sectionHit()
 
 		// ? Camera zoom - Psych condition (based on section length)
 		var vsliceCondition = (curBeat % camZoomingFrequency) == 0;
-		if (camZooming && FlxG.camera.zoom < 1.35 && ClientPrefs.data.camZooms && !vsliceCondition)
+		if (camZooming && FlxG.camera.zoom < 1.35 && ClientPrefs.data.camZooms && !vsliceCondition #if FLUX_DAVE_SCRIPTS && !flux.dave.DaveAdapter.handlesZoomBop(this) #end) // Flux Slice: o el de Dave
 		{
 			FlxG.camera.zoom += 0.015 * camZoomingMult;
 			camHUD.zoom += 0.03 * camZoomingMult;

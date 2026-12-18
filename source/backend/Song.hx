@@ -147,7 +147,7 @@ class Song
 
 		if(NativeFileSystem.exists(_lastPath))
 			rawData = NativeFileSystem.getContent(_lastPath);
-		#if (FLUX_VSLICE || MOONCHART_ALLOWED)
+		#if (FLUX_VSLICE || FLUX_DAVE || MOONCHART_ALLOWED)
 		else
 		{
 			#if FLUX_VSLICE
@@ -155,6 +155,12 @@ class Song
 			var vsliceSong:SwagSong = flux.vslice.FluxVSlice.getChart(jsonInput, folder);
 			if(vsliceSong != null)
 				return vsliceSong;
+			#end
+			#if FLUX_DAVE
+			// Flux Slice: o el de Dave Engine (data/songs/<id>/<id>-chart.json con secciones)
+			var daveSong:SwagSong = flux.dave.FluxDave.getChart(jsonInput, folder);
+			if(daveSong != null)
+				return daveSong;
 			#end
 			#if MOONCHART_ALLOWED
 			// Flux Slice: charts de osu!mania, StepMania, Quaver y Codename (Moonchart)
