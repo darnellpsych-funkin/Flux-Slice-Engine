@@ -102,9 +102,17 @@ class Character extends FlxSprite
 		animOffsets = [];
 		curCharacter = character;
 		var characterPath:String = 'characters/$character.json';
+		#if FLUX_CODENAME
+		var codename:Dynamic = null;
+		#end
 
 		var path:String = Paths.getPath(characterPath, TEXT);
+		#if FLUX_CODENAME
+		// Flux Slice: si no hay personaje de Psych, el de Codename (data/characters/<nombre>.xml)
+		if (!NativeFileSystem.exists(path) && (codename = flux.codename.CodenameCharacters.find(character, isPlayer)) == null)
+		#else
 		if (!NativeFileSystem.exists(path))
+		#end
 		{
 			path = Paths.getSharedPath('characters/' + DEFAULT_CHARACTER + '.json'); //If a character couldn't be found, change him to BF just to prevent a crash
 			missingCharacter = true;
@@ -114,6 +122,11 @@ class Character extends FlxSprite
 
 		try
 		{
+			#if FLUX_CODENAME
+			if (codename != null)
+				loadCharacterFile(codename.json);
+			else
+			#end
 			loadCharacterFile(Json.parse(NativeFileSystem.getContent(path)));
 		}
 		catch(e:Dynamic)
@@ -124,6 +137,9 @@ class Character extends FlxSprite
 		skipDance = false;
 		hasMissAnimations = hasAnimation('singLEFTmiss') || hasAnimation('singDOWNmiss') || hasAnimation('singUPmiss') || hasAnimation('singRIGHTmiss');
 		recalculateDanceIdle();
+		#if FLUX_CODENAME
+		if (codename != null) flux.codename.CodenameCharacters.afterLoad(this, codename); // Flux Slice: intervalo de baile y cámara de Codename
+		#end
 		dance();
 	}
 

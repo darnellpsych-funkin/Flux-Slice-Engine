@@ -72,6 +72,7 @@
 	<define name="VISUALSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- Flux Slice: .vscript, nodos basados en VisualScriptEngine (source/flux/visualscript); el editor está en el menú de editores (en PC) -->
 	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || HSCRIPT_PLUS_ALLOWED || SSCRIPT_ALLOWED || LUAU_ALLOWED || VISUALSCRIPT_ALLOWED || NXSCRIPT_ALLOWED || RULESCRIPT_ALLOWED" />
 	<define name="LUA_GLOBAL_ALLOWED" if="LUA_ALLOWED FLUX_SCRIPTS_ALLOWED" /> <!-- Flux Slice: .luag, Lua que corre en todos los menús y canciones -->
+	<define name="FLUX_CODENAME" if="MODS_ALLOWED" /> <!-- Flux Slice: mods de Codename Engine: personajes, escenarios y semanas en XML, eventos de los charts (source/flux/codename) -->
 	<define name="FLUX_NIGHTMAREVISION" if="MODS_ALLOWED" /> <!-- Flux Slice: mods de NightmareVision: sus carpetas (songs/<canción>/charts, data/stages...), meta.json, eventos y scripts (source/flux/nightmarevision) -->
 	<define name="FLUX_ZS" if="LUA_ALLOWED" /> <!-- Flux Slice: .zs, los scripts de ZS Engine pasados a Lua con su transpilador (source/flux/vendor/zsscript) --> <!-- los scripts de Flux, también los globales y los de los menús -->
 	<define name="LUA_ALLOWED" if="cpp" />

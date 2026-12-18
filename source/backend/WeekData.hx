@@ -137,6 +137,10 @@ class WeekData {
 		}
 		#end
 
+		#if FLUX_CODENAME
+		// Flux Slice: semanas de mods de Codename (data/weeks/weeks/*.xml)
+		flux.codename.CodenameWeeks.addWeeks(directories, originalLength, isStoryMode);
+		#end
 		#if FLUX_NIGHTMAREVISION
 		// Flux Slice: semanas de mods de NightmareVision (data/weeks/*.json)
 		flux.nightmarevision.FluxNightmareVision.addWeeks(directories, originalLength);

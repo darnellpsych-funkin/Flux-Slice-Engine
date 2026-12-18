@@ -7,7 +7,12 @@ class MenuItem extends FlxSprite
 	public function new(x:Float, y:Float, weekName:String = '')
 	{
 		super(x, y);
-		loadGraphic(Paths.image('storymenu/' + weekName));
+		var titleImage:String = 'storymenu/' + weekName;
+		#if FLUX_CODENAME
+		var codenameTitle:String = flux.codename.CodenameWeeks.titleAssetFor(weekName); // Flux Slice: título de una semana de Codename
+		if (codenameTitle != null) titleImage = codenameTitle;
+		#end
+		loadGraphic(Paths.image(titleImage));
 		antialiasing = ClientPrefs.data.antialiasing;
 		//trace('Test added: ' + WeekData.getWeekNumber(weekNum) + ' (' + weekNum + ')');
 	}
