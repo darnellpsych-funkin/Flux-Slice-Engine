@@ -55,6 +55,9 @@ class FunkinLua {
 
 	#if HSCRIPT_ALLOWED
 	public var hscript:HScript = null;
+	#if LUAU_CLASSIC
+	public var luau:flux.scripting.FluxLuauClassic = null; // Flux Slice: el .luauc corre en Luau (el Lua de Psych en Luau)
+	#end
 	#end
 
 	public var callbacks:Map<String, Dynamic> = new Map<String, Dynamic>();
@@ -70,6 +73,9 @@ class FunkinLua {
 		//LuaL.dostring(lua, CLENSE);
 
 		this.scriptName = scriptName.trim();
+		#if LUAU_CLASSIC
+		if(flux.scripting.FluxLuauClassic.isClassic(this.scriptName)) luau = new flux.scripting.FluxLuauClassic(this); // Flux Slice: .luauc
+		#end
 		var game:PlayState = PlayState.instance;
 		if(game != null) game.luaArray.push(this);
 
@@ -1591,6 +1597,20 @@ class FunkinLua {
 				Lua_helper.add_callback(lua, name, func);
 		}
 
+		#if LUAU_CLASSIC
+		if(luau != null) // Flux Slice: un .luauc corre en Luau (las funciones de arriba las busca él)
+		{
+			if(!luau.run())
+			{
+				stop();
+				return;
+			}
+			trace('lua file loaded succesfully:' + scriptName);
+			call('onCreate', []);
+			return;
+		}
+		#end
+
 		try{
 			var realName = NativeFileSystem.getPathLike(scriptName);
 			var isString = realName == null;
@@ -1631,6 +1651,14 @@ class FunkinLua {
 		lastCalledScript = this;
 		try {
 			if(lua == null) return LuaUtils.Function_Continue;
+			#if LUAU_CLASSIC
+			if(luau != null) // Flux Slice: .luauc
+			{
+				var result:Dynamic = luau.callFunction(func, args);
+				if(closed) stop();
+				return result;
+			}
+			#end
 
 			Lua.getglobal(lua, func);
 			var type:Int = Lua.type(lua, -1);
@@ -1671,6 +1699,9 @@ class FunkinLua {
 		if(lua == null) {
 			return;
 		}
+		#if LUAU_CLASSIC
+		if(luau != null) { luau.set(variable, data); return; } // Flux Slice: .luauc
+		#end
 
 		if (Reflect.isFunction(data)) {
 			Lua_helper.add_callback(lua, variable, data);
@@ -1683,6 +1714,9 @@ class FunkinLua {
 
 	public function stop() {
 		closed = true;
+		#if LUAU_CLASSIC
+		if(luau != null) { luau.destroy(); luau = null; } // Flux Slice: .luauc
+		#end
 
 		if(lua == null) {
 			return;
@@ -1761,6 +1795,9 @@ class FunkinLua {
 
 	public static function getBool(variable:String) {
 		if(lastCalledScript == null) return false;
+		#if LUAU_CLASSIC
+		if(lastCalledScript.luau != null) return lastCalledScript.luau.getBool(variable); // Flux Slice: .luauc
+		#end
 
 		var lua:State = lastCalledScript.lua;
 		if(lua == null) return false;
@@ -1778,6 +1815,9 @@ class FunkinLua {
 
 	function findScript(scriptFile:String, ext:String = '.lua')
 	{
+		#if LUAU_CLASSIC
+		if(ext == '.lua' && flux.scripting.FluxLuauClassic.isClassic(scriptFile)) ext = scriptFile.substr(scriptFile.length - 6); // Flux Slice: los .luauc también
+		#end
 		if(!scriptFile.endsWith(ext)) scriptFile += ext;
 		var path:String = Paths.getPath(scriptFile, TEXT);
 		#if MODS_ALLOWED

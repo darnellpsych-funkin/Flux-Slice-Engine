@@ -462,6 +462,10 @@ class PlayState extends MusicBeatState
 			if (file.toLowerCase().endsWith('.lua'))
 				new FunkinLua(folder + file);
 			#end
+			#if LUAU_CLASSIC
+			if (flux.scripting.FluxLuauClassic.isClassic(file)) // Flux Slice: .luauc = el Lua de Psych en Luau
+				new FunkinLua(folder + file);
+			#end
 
 			#if HSCRIPT_ALLOWED
 			if (file.toLowerCase().endsWith('.hx'))
@@ -492,6 +496,7 @@ class PlayState extends MusicBeatState
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
 		// STAGE SCRIPTS
 		#if LUA_ALLOWED startLuasNamed('stages/' + curStage + '.lua'); #end
+		#if LUAU_CLASSIC startLuasNamed('stages/' + curStage + '.luauc'); #end // Flux Slice: .luauc = el Lua de Psych en Luau
 		#if HSCRIPT_ALLOWED startHScriptsNamed('stages/' + curStage + '.hx'); #end
 		#if FLUX_SCRIPTS_ALLOWED startFluxScriptsNamed('stages/' + curStage); #end // Flux Slice
 
@@ -619,6 +624,12 @@ class PlayState extends MusicBeatState
 		for (event in eventsPushed)
 			startLuasNamed('custom_events/' + event + '.lua');
 		#end
+		#if LUAU_CLASSIC // Flux Slice: .luauc = el Lua de Psych en Luau
+		for (notetype in noteTypes)
+			startLuasNamed('custom_notetypes/' + notetype + '.luauc');
+		for (event in eventsPushed)
+			startLuasNamed('custom_events/' + event + '.luauc');
+		#end
 
 		#if HSCRIPT_ALLOWED
 		for (notetype in noteTypes)
@@ -654,6 +665,10 @@ class PlayState extends MusicBeatState
 		{
 			#if LUA_ALLOWED
 			if (file.toLowerCase().endsWith('.lua'))
+				new FunkinLua(folder + file);
+			#end
+			#if LUAU_CLASSIC
+			if (flux.scripting.FluxLuauClassic.isClassic(file)) // Flux Slice: .luauc = el Lua de Psych en Luau
 				new FunkinLua(folder + file);
 			#end
 
@@ -881,6 +896,9 @@ class PlayState extends MusicBeatState
 			if (doPush)
 				new FunkinLua(luaFile);
 		}
+		#end
+		#if LUAU_CLASSIC
+		startLuasNamed('characters/' + name + '.luauc'); // Flux Slice: .luauc = el Lua de Psych en Luau
 		#end
 
 		// HScript
