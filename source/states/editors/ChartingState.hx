@@ -3426,6 +3426,7 @@ class ChartingState extends MusicBeatState implements PsychUIEventHandler.PsychU
 			var exts:Array<String> = ['.txt'];
 			#if LUA_ALLOWED exts.push('.lua'); #end
 			#if LUAU_CLASSIC exts.push('.luauc'); #end // Flux Slice: el Lua de Psych en Luau
+			#if FLUX_ZS exts.push('.zs'); #end // Flux Slice: los .zs de ZS Engine
 			#if HSCRIPT_ALLOWED exts.push('.hx'); #end
 			noteTypes = loadFileList('custom_notetypes/', exts);
 			for (id => noteType in Note.defaultNoteTypes)
