@@ -55,6 +55,14 @@ Flux Slice también trae otros lenguajes de Flux Engine, sin librerías que inst
 
 Los globales llevan una `g` al final (`.hxsg`, `.ssg`, `.luaug`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`...). Los `.luauc` van donde van los `.lua` (también en el editor de charts, para los notetypes). Desde Lua: `runHScriptImproved`, `runHScriptPlus`, `runSScript`, `runLuau`, `runTScript`, `runTScriptClassic`, `runFScript`, `runEScript` y `runMScript`. Cómo se escribe cada uno está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#tscript-tscript).
 
+### Lua global (`.luag`)
+
+Es el Lua de Psych, pero corre en todo el juego: en los menús y en las canciones, sin reiniciarse. Va en `mods/TuMod/scripts/` (por ejemplo `scripts/reloj.luag`) o en `scripts/global/`. Tiene las funciones de Psych que sirven en cualquier menú (`makeLuaSprite`, `makeLuaText`, `doTweenX`, `runTimer`, `playSound`, `getProperty`...), `switchState('MainMenuState')`, `resetState()` y las variables `curState`, `inSong` e `isGlobalScript`; en las canciones también recibe los callbacks de la canción, como un `.lua`. La lista completa está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#lua-global-luag).
+
+### Nombres de Psych 0.6 en Lua
+
+Los `.lua` hechos para Psych 0.6 que usan los nombres viejos, como `getPropertyFromClass('ClientPrefs', 'globalAntialiasing')` o `'MainMenuState'` sin el paquete, también funcionan: Flux Slice busca la clase en los paquetes de Psych 1.0 y de P-Slice (`backend.ClientPrefs`, `mikolka.vslice.ui.MainMenuState`...) y las opciones en `ClientPrefs.data`.
+
 ## Cambios respecto de P-Slice
 
 - El nombre de la app es Flux Slice Engine (el paquete de Android sigue siendo el de P-Slice).
