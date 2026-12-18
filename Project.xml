@@ -72,7 +72,8 @@
 	<define name="VISUALSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- Flux Slice: .vscript, nodos basados en VisualScriptEngine (source/flux/visualscript); el editor está en el menú de editores (en PC) -->
 	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || HSCRIPT_PLUS_ALLOWED || SSCRIPT_ALLOWED || LUAU_ALLOWED || VISUALSCRIPT_ALLOWED || NXSCRIPT_ALLOWED || RULESCRIPT_ALLOWED" />
 	<define name="LUA_GLOBAL_ALLOWED" if="LUA_ALLOWED FLUX_SCRIPTS_ALLOWED" /> <!-- Flux Slice: .luag, Lua que corre en todos los menús y canciones -->
-	<define name="FLUX_VSLICE" if="MODS_ALLOWED" /> <!-- Flux Slice: mods de V-Slice (fase 1: canciones, charts, audio y semanas) (source/flux/vslice) -->
+	<define name="FLUX_VSLICE" if="MODS_ALLOWED" />
+	<define name="FLUX_VSLICE_SCRIPTS" if="FLUX_VSLICE RULESCRIPT_ALLOWED" /> <!-- Flux Slice: módulos .hxc de V-Slice (fase 5, usa RuleScript; solo en PC) --> <!-- Flux Slice: mods de V-Slice (fase 1: canciones, charts, audio y semanas) (source/flux/vslice) -->
 	<define name="MOONCHART_ALLOWED" if="desktop" /> <!-- Flux Slice: Moonchart 0.5.1: jugar charts de osu!mania, StepMania, Quaver y Codename (source/flux/vendor/moonchart) -->
 	<define name="FLUX_CODENAME" if="MODS_ALLOWED" /> <!-- Flux Slice: mods de Codename Engine: personajes, escenarios y semanas en XML, eventos de los charts (source/flux/codename) -->
 	<define name="FLUX_NIGHTMAREVISION" if="MODS_ALLOWED" /> <!-- Flux Slice: mods de NightmareVision: sus carpetas (songs/<canción>/charts, data/stages...), meta.json, eventos y scripts (source/flux/nightmarevision) -->
@@ -403,11 +404,11 @@
 	<haxedef name="hscriptPos" if="HSCRIPT_ALLOWED" />
 
 	<!-- Flux Slice: las clases de Haxe que los .hxs (hscript-improved) usan sin que el juego las use -->
-	<haxeflag name="--macro" value="keep('IntIterator')" if="HSCRIPT_IMPROVED_ALLOWED" />
-	<haxeflag name="--macro" value="keep('EReg')" if="HSCRIPT_IMPROVED_ALLOWED" />
-	<haxeflag name="--macro" value="keep('StringTools')" if="HSCRIPT_IMPROVED_ALLOWED" />
-	<haxeflag name="--macro" value="keep('Lambda')" if="HSCRIPT_IMPROVED_ALLOWED" />
-	<haxeflag name="--macro" value="keep('DateTools')" if="HSCRIPT_IMPROVED_ALLOWED" />
+	<haxeflag name="--macro" value="keep('IntIterator')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
+	<haxeflag name="--macro" value="keep('EReg')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
+	<haxeflag name="--macro" value="keep('StringTools')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
+	<haxeflag name="--macro" value="keep('Lambda')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
+	<haxeflag name="--macro" value="keep('DateTools')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
 
 	<!-- _________________________________ Custom _______________________________ -->
 

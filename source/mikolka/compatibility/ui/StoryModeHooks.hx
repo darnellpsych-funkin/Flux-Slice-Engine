@@ -88,6 +88,7 @@ class StoryModeHooks {
                 if(PlayState.SONG == null) throw "Song parsing failed!";
 				PlayState.campaignScore = 0;
 				PlayState.campaignMisses = 0;
+				#if FLUX_VSLICE_SCRIPTS PlayState.fluxCampaignValid = true; #end // Flux Slice: la semana empieza con puntaje válido
                 return true;
 			}
 			catch(e:Dynamic)
