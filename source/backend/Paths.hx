@@ -166,6 +166,11 @@ class Paths
 			if (flux.nightmarevision.FluxNightmareVision.find(modKey) != null) // Flux Slice: en las carpetas de NightmareVision
 				return true;
 			#end
+
+			#if FLUX_VSLICE
+			if (flux.vslice.FluxVSliceAssets.find(modKey) != null) // Flux Slice: shared/ de los mods de V-Slice
+				return true;
+			#end
 		}
 		#end
 		return (NativeFileSystem.exists(getPath(key, type, parentFolder, false)));
@@ -327,6 +332,10 @@ class Paths
 		// Flux Slice: el mismo archivo con otras mayúsculas (en Linux y Android importan) o una carpeta de
 		// canción escrita de otra forma ("Cool Song!" para "cool-song"), en los mods cargados o en mods/
 		var anyCase:String = flux.mods.FluxModFiles.findInMods(key);
+		#if FLUX_VSLICE
+		if (anyCase == null)
+			anyCase = flux.vslice.FluxVSliceAssets.find(key); // Flux Slice: mods de V-Slice con archivos en shared/ o en la carpeta del nivel
+		#end
 		if (anyCase == null)
 			anyCase = flux.mods.FluxModFiles.find(mods(), key);
 		if (anyCase != null)
