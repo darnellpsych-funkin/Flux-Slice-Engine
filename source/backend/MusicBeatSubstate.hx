@@ -102,12 +102,21 @@ class MusicBeatSubstate extends FlxSubState
 		//controls.isInSubstate = false;
 		removeTouchPad();
 		removeHitbox();
+		#if FLUX_SCRIPTS_ALLOWED flux.scripting.FluxStateScripts.onSubStateDestroy(this); #end // Flux Slice
 		
+		super.destroy();
+	}
+	#end
+	#if (FLUX_SCRIPTS_ALLOWED && !TOUCH_CONTROLS_ALLOWED)
+	override function destroy() // Flux Slice: sin los controles táctiles no está el destroy de arriba
+	{
+		flux.scripting.FluxStateScripts.onSubStateDestroy(this);
 		super.destroy();
 	}
 	#end
 	override function update(elapsed:Float)
 	{
+		#if FLUX_SCRIPTS_ALLOWED flux.scripting.FluxStateScripts.onSubStateUpdate(this, elapsed); #end // Flux Slice: scripts de substates (states/<Substate>.flux)
 		//everyStep();
 		if(!persistentUpdate) MusicBeatState.timePassedOnState += elapsed;
 		var oldStep:Int = curStep;
@@ -118,7 +127,10 @@ class MusicBeatSubstate extends FlxSubState
 		if (oldStep != curStep)
 		{
 			if(curStep > 0)
+			{
 				stepHit();
+				#if FLUX_SCRIPTS_ALLOWED flux.scripting.FluxStateScripts.onSubStateStepHit(this, curStep, curBeat); #end // Flux Slice: onStepHit y onBeatHit
+			}
 
 			if(PlayState.SONG != null)
 			{
@@ -130,6 +142,7 @@ class MusicBeatSubstate extends FlxSubState
 		}
 
 		super.update(elapsed);
+		#if FLUX_SCRIPTS_ALLOWED flux.scripting.FluxStateScripts.onSubStateUpdatePost(this, elapsed); #end // Flux Slice
 	}
 
 	private function updateSection():Void

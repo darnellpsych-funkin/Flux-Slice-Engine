@@ -18,7 +18,8 @@ Fork de [P-Slice Engine](https://github.com/Psych-Slice/P-Slice) (el cruce de Ps
 Los `.flux` y `.fluxx` van en las mismas carpetas que los `.hx`: `scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_events/` y `custom_notetypes/`. También:
 
 - **Globales** (corren en todos los menús y canciones): `.fluxg` y `.fluxgx` en `scripts/`, o cualquier `.flux` en `scripts/global/`.
-- **De un menú**: `states/<Menú>.flux`, por ejemplo `mods/MiMod/states/MainMenuState.flux`. Los menús de P-Slice se llaman `TitleState`, `MainMenuState`, `StoryMenuState`, `OptionsState`... El freeplay de P-Slice es un substate encima de `MainMenuState`, así que todavía no tiene script propio.
+- **De un menú**: `states/<Menú>.flux`, por ejemplo `mods/MiMod/states/MainMenuState.flux`. Los menús de P-Slice se llaman `TitleState`, `MainMenuState`, `StoryMenuState`, `OptionsState`...
+- **De un substate**: también `states/<Substate>.flux`, como `states/FreeplayState.flux` (en P-Slice el freeplay es un substate encima de `MainMenuState`), `states/PauseSubState.flux` o `states/GameOverSubstate.flux`. Se cargan cuando se abre el substate, y ahí `game`, `add()` y `getProperty` son del substate. Reciben `onCreate`, `onCreatePost`, `onUpdate`, `onUpdatePost`, `onStepHit`, `onBeatHit` y `onDestroy`.
 - **Desde Lua**: `runFluxScript(código, ?función, ?argumentos)`, `runFluxScriptX(...)`, `addFluxScript('scripts/algo.flux')`, `callFluxScript`, `runFluxFunction('fluxscript', función, argumentos)`... y las palancas del control (`getStick`, `getStickStrength`, `getStickAngle`, `getTrigger`).
 
 ```haxe

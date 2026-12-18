@@ -2,6 +2,7 @@ package flux.scripting;
 
 #if FLUX_SCRIPTS_ALLOWED
 import flixel.FlxBasic;
+import flixel.FlxState;
 import psychlua.LuaUtils;
 import psychlua.CustomSubstate;
 import flux.FluxFiles;
@@ -220,6 +221,7 @@ class FluxScriptHandler
 	public static function createFromCode(origin:String, extOrPath:String, code:String, ?modFolder:String, ?extraVars:Map<String, Dynamic>):FluxScript
 	{
 		init();
+		var owner:FlxState = targetState != null ? targetState : FlxG.state; // Flux Slice: el estado o substate del script
 		// la extensión exacta (la más larga), para que ".tss" o ".fss" no se tomen como ".ss"
 		var matched:String = extensionOf(extOrPath);
 		var script:FluxScript = null;
@@ -231,7 +233,7 @@ class FluxScriptHandler
 		#if RULESCRIPT_ALLOWED
 		if (script == null)
 			for (ext in RULE_EXTENSIONS)
-				if (matched == ext) script = new FluxRuleScript(origin, code, FlxG.state);
+				if (matched == ext) script = new FluxRuleScript(origin, code, owner);
 		#end
 		#if HSCRIPT_PLUS_ALLOWED
 		if (script == null)
@@ -241,7 +243,7 @@ class FluxScriptHandler
 		#if HSCRIPT_IMPROVED_ALLOWED
 		if (script == null)
 			for (ext in HXS_EXTENSIONS)
-				if (matched == ext) script = new FluxHScriptImproved(origin, code, FlxG.state);
+				if (matched == ext) script = new FluxHScriptImproved(origin, code, owner);
 		#end
 		#if LUAU_ALLOWED
 		if (script == null)
@@ -251,32 +253,32 @@ class FluxScriptHandler
 		#if SSCRIPT_ALLOWED
 		if (script == null)
 			for (ext in SS_EXTENSIONS)
-				if (matched == ext) script = new FluxSScript(origin, code, FlxG.state);
+				if (matched == ext) script = new FluxSScript(origin, code, owner);
 		#end
 		#if FLUXSCRIPT_ALLOWED
 		if (script == null)
 			for (ext in FLUX_EXTENSIONS)
-				if (matched == ext) script = new FluxScriptLang(origin, code, FlxG.state, null, ext == '.fluxx');
+				if (matched == ext) script = new FluxScriptLang(origin, code, owner, null, ext == '.fluxx');
 		#end
 		#if TSCRIPT_ALLOWED
 		if (script == null)
 			for (ext in TSCRIPT_EXTENSIONS)
-				if (matched == ext) script = ext == '.tss' ? new FluxTsClassic(origin, code, FlxG.state) : new FluxTScript(origin, code, FlxG.state);
+				if (matched == ext) script = ext == '.tss' ? new FluxTsClassic(origin, code, owner) : new FluxTScript(origin, code, owner);
 		#end
 		#if FSCRIPT_ALLOWED
 		if (script == null)
 			for (ext in FSCRIPT_EXTENSIONS)
-				if (matched == ext) script = new FluxFScript(origin, code, FlxG.state);
+				if (matched == ext) script = new FluxFScript(origin, code, owner);
 		#end
 		#if ESCRIPT_ALLOWED
 		if (script == null)
 			for (ext in ESCRIPT_EXTENSIONS)
-				if (matched == ext) script = new FluxEScript(origin, code, FlxG.state);
+				if (matched == ext) script = new FluxEScript(origin, code, owner);
 		#end
 		#if MSCRIPT_ALLOWED
 		if (script == null)
 			for (ext in MSCRIPT_EXTENSIONS)
-				if (matched == ext) script = new FluxMScript(origin, code, FlxG.state);
+				if (matched == ext) script = new FluxMScript(origin, code, owner);
 		#end
 		#if VISUALSCRIPT_ALLOWED
 		if (script == null)
@@ -304,6 +306,8 @@ class FluxScriptHandler
 		#end
 		// los lenguajes propios de Flux (TScript...) también tienen el preset de los .hxs
 		if (script is FluxLangScript) FluxHxsPreset.apply(script);
+		if (targetState != null) // Flux Slice: un script de substate usa el substate (game, add, getProperty...)
+			bindToState(script, targetState);
 		if (extraVars != null)
 			for (name => value in extraVars)
 				script.set(name, value);
@@ -318,6 +322,24 @@ class FluxScriptHandler
 
 	/** Si se están creando los scripts globales (sus task.wait siguen al cambiar de estado). */
 	public static var creatingGlobal:Bool = false;
+
+	/**
+	 * Flux Slice: el estado o substate dueño de los scripts que se están creando (null: FlxG.state).
+	 * Lo usa FluxStateScripts para los scripts de los substates (el freeplay de P-Slice es un substate).
+	 */
+	public static var targetState:FlxState = null;
+
+	/** Flux Slice: `game`, `add`, `insert`, `remove`, `getProperty` y `setProperty` van al estado o substate del script. */
+	static function bindToState(script:FluxScript, owner:FlxState):Void
+	{
+		script.setParentInstance(owner);
+		script.set('game', owner);
+		script.set('add', function(obj:FlxBasic) return owner.add(obj));
+		script.set('insert', function(pos:Int, obj:FlxBasic) return owner.insert(pos, obj));
+		script.set('remove', function(obj:FlxBasic, ?splice:Bool = false) return owner.remove(obj, splice));
+		script.set('getProperty', function(path:String):Dynamic return FluxHxsPreset.getPath(owner, path));
+		script.set('setProperty', function(path:String, value:Dynamic):Dynamic return FluxHxsPreset.setPath(owner, path, value));
+	}
 
 	#if FLUXSCRIPT_ALLOWED
 	/**
