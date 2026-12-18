@@ -4191,6 +4191,16 @@ public function initFluxScript(file:String):Bool
 function hasFluxScripts():Bool
 	return (fluxScriptArray != null && fluxScriptArray.length > 0) || flux.scripting.FluxStateScripts.globalScripts.length > 0;
 
+/** Flux Slice: los .luag (Lua global) reciben los callbacks como los .lua (desde callOnLuas). */
+static inline function isLuaGlobal(script:FluxScript):Bool
+{
+	#if LUA_GLOBAL_ALLOWED
+	return script is flux.scripting.FluxLuaGlobal;
+	#else
+	return false;
+	#end
+}
+
 public function callOnFluxScripts(funcToCall:String, args:Array<Dynamic> = null, ?ignoreStops:Bool = false, exclusions:Array<String> = null,
 		excludeValues:Array<Dynamic> = null):Dynamic
 {
@@ -4231,13 +4241,13 @@ public function callOnFluxScripts(funcToCall:String, args:Array<Dynamic> = null,
 	for (script in closed)
 		fluxScriptArray.remove(script);
 
-	// los scripts globales (.fluxg, .fluxgx) también reciben los callbacks de la canción
+	// los scripts globales (.fluxg, .hxsg, .ssg...) también reciben los callbacks de la canción
 	if (flux.scripting.FluxStateScripts.forwardsToGlobals(funcToCall)
 		&& (ignoreStops || (returnVal != LuaUtils.Function_StopHScript && returnVal != LuaUtils.Function_StopAll)))
 	{
 		for (script in flux.scripting.FluxStateScripts.globalScripts.copy())
 		{
-			if (script == null || !script.active || exclusions.contains(script.origin) || !script.exists(funcToCall))
+			if (script == null || !script.active || isLuaGlobal(script) || exclusions.contains(script.origin) || !script.exists(funcToCall))
 				continue;
 
 			var myValue:Dynamic = script.call(funcToCall, args);
@@ -4267,7 +4277,7 @@ public function setOnFluxScripts(variable:String, arg:Dynamic, exclusions:Array<
 		}
 
 	for (script in flux.scripting.FluxStateScripts.globalScripts)
-		if (script != null && script.active && !exclusions.contains(script.origin))
+		if (script != null && script.active && !isLuaGlobal(script) && !exclusions.contains(script.origin))
 			script.set(variable, arg);
 }
 #end
@@ -4332,6 +4342,30 @@ public function callOnLuas(funcToCall:String, args:Array<Dynamic> = null, ignore
 	if (arr.length > 0)
 		for (script in arr)
 			luaArray.remove(script);
+
+	// Flux Slice: los .luag (scripts globales de Lua) también reciben los callbacks de la canción
+	#if LUA_GLOBAL_ALLOWED
+	if (flux.scripting.FluxStateScripts.forwardsToGlobals(funcToCall)
+		&& (ignoreStops || (returnVal != LuaUtils.Function_StopLua && returnVal != LuaUtils.Function_StopAll)))
+	{
+		for (script in flux.scripting.FluxStateScripts.globalScripts.copy())
+		{
+			if (script == null || !script.active || !(script is flux.scripting.FluxLuaGlobal) || exclusions.contains(script.origin))
+				continue;
+
+			var myValue:Dynamic = script.call(funcToCall, args);
+			if ((myValue == LuaUtils.Function_StopLua || myValue == LuaUtils.Function_StopAll)
+				&& !excludeValues.contains(myValue)
+				&& !ignoreStops)
+			{
+				returnVal = myValue;
+				break;
+			}
+			if (myValue != null && !excludeValues.contains(myValue))
+				returnVal = myValue;
+		}
+	}
+	#end
 	#end
 	return returnVal;
 }
@@ -4414,6 +4448,12 @@ public function setOnLuas(variable:String, arg:Dynamic, exclusions:Array<String>
 
 		script.set(variable, arg);
 	}
+
+	#if LUA_GLOBAL_ALLOWED // Flux Slice: los .luag también
+	for (script in flux.scripting.FluxStateScripts.globalScripts)
+		if (script != null && script.active && (script is flux.scripting.FluxLuaGlobal) && !exclusions.contains(script.origin))
+			script.set(variable, arg);
+	#end
 	#end
 }
 

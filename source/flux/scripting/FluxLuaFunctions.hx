@@ -309,19 +309,7 @@ class FluxLuaFunctions
 
 	/** Solo devuelve a Lua valores que Lua entiende (igual que runHaxeCode) */
 	static function toLua(value:Dynamic):Dynamic
-		return isLuaSupported(value) ? value : null;
-
-	/** Flux Slice: el LuaUtils.isLuaSupported de Psych 1.0.4, que P-Slice no tiene */
-	static function isLuaSupported(value:Dynamic):Bool
-	{
-		if (value == null || LuaUtils.isOfTypes(value, [Bool, Int, Float, String, Array]))
-			return true;
-		return switch (Type.typeof(value))
-		{
-			case TObject: true;
-			default: false;
-		}
-	}
+		return LuaUtils.isLuaSupported(value) ? value : null;
 
 	/** Busca un archivo de script; si no tiene extensión prueba todas las de Flux (.rhx, .nx, .nxs, .hsp, .hxs, .luau, .ss) */
 	static function findScriptFile(scriptFile:String):String

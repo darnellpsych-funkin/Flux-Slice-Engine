@@ -254,6 +254,11 @@ class LuaUtils
 		}
 	}
 	
+	// Flux Slice: el isLuaSupported de Psych 1.0.4 (lo usan los scripts de Flux)
+	public static function isLuaSupported(value:Any):Bool {
+		return (value == null || isOfTypes(value, [Bool, Int, Float, String, Array]) || Type.typeof(value) == ValueType.TObject);
+	}
+
 	public static function isOfTypes(value:Any, types:Array<Dynamic>)
 	{
 		for (type in types)

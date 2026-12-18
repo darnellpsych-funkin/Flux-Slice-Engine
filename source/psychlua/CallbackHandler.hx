@@ -5,6 +5,12 @@ class CallbackHandler
 {
 	public static inline function call(l:State, fname:String):Int
 	{
+		// Flux Slice: los .luag (Lua global) tienen sus propias funciones
+		#if LUA_GLOBAL_ALLOWED
+		var luaGlobal = flux.scripting.FluxLuaGlobal.ofState(l);
+		if(luaGlobal != null) return luaGlobal.handleCallback(l, fname);
+		#end
+
 		try
 		{
 			//trace('calling $fname');
