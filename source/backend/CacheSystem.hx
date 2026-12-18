@@ -162,6 +162,7 @@ class CacheSystem
 	@:access(flixel.system.frontEnds.BitmapFrontEnd._cache)
 	public static function clearStoredMemory()
 	{
+		#if MODS_ALLOWED flux.mods.FluxModFiles.clear(); #end // Flux Slice: lo que se leyó de las carpetas de los mods (ver Paths.modFolders)
 		// clear anything not in the tracked assets list
 		for (key in FlxG.bitmap._cache.keys())
 		{

@@ -111,21 +111,22 @@ class Mods
 		if(mods)
 		{
 			// Global mods first
+			// Flux Slice: también la misma carpeta con otras mayúsculas (FluxModFiles.existing)
 			for(mod in Mods.getGlobalMods())
 			{
-				var folder:String = Paths.mods(mod + '/' + fileToFind);
-				if(NativeFileSystem.exists(folder) && !foldersToCheck.contains(folder)) foldersToCheck.push(folder);
+				var folder:String = flux.mods.FluxModFiles.existing(Paths.mods(mod + '/' + fileToFind), Paths.mods(mod), fileToFind);
+				if(folder != null && !foldersToCheck.contains(folder)) foldersToCheck.push(folder);
 			}
 
 			// Then "PsychEngine/mods/" main folder
-			var folder:String = Paths.mods(fileToFind);
-			if(NativeFileSystem.exists(folder) && !foldersToCheck.contains(folder)) foldersToCheck.push(Paths.mods(fileToFind));
+			var folder:String = flux.mods.FluxModFiles.existing(Paths.mods(fileToFind), Paths.mods(), fileToFind);
+			if(folder != null && !foldersToCheck.contains(folder)) foldersToCheck.push(folder);
 
 			// And lastly, the loaded mod's folder
 			if(Mods.currentModDirectory != null && Mods.currentModDirectory.length > 0)
 			{
-				var folder:String = Paths.mods(Mods.currentModDirectory + '/' + fileToFind);
-				if(NativeFileSystem.exists(folder) && !foldersToCheck.contains(folder)) foldersToCheck.push(folder);
+				var folder:String = flux.mods.FluxModFiles.existing(Paths.mods(Mods.currentModDirectory + '/' + fileToFind), Paths.mods(Mods.currentModDirectory), fileToFind);
+				if(folder != null && !foldersToCheck.contains(folder)) foldersToCheck.push(folder);
 
 			}
 		}
@@ -147,6 +148,8 @@ class Mods
 				trace(e);
 			}
 		}
+		// Flux Slice: los mods de V-Slice no traen pack.json: el nombre y la descripción salen de _polymod_meta.json
+		else return flux.vslice.FluxPolymodPack.getPack(folder);
 		#end
 		return null;
 	}

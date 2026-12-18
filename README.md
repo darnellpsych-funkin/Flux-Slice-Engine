@@ -67,6 +67,13 @@ Es el Lua de Psych, pero corre en todo el juego: en los menús y en las cancione
 
 Los `.lua` hechos para Psych 0.6 que usan los nombres viejos, como `getPropertyFromClass('ClientPrefs', 'globalAntialiasing')` o `'MainMenuState'` sin el paquete, también funcionan: Flux Slice busca la clase en los paquetes de Psych 1.0 y de P-Slice (`backend.ClientPrefs`, `mikolka.vslice.ui.MainMenuState`...) y las opciones en `ClientPrefs.data`.
 
+## Mods de otros engines
+
+Lo que Flux Engine hace para jugar mods de otros engines también va llegando a Flux Slice:
+
+- **Mayúsculas en los nombres de los archivos**: si un archivo de un mod no está tal cual, se busca sin importar las mayúsculas en el mod cargado, en los mods globales y en `mods/` (en Linux y en Android importan: un mod hecho en Windows con `data/Bopeebo/Bopeebo-Hard.json` ahora carga). Las carpetas de las canciones también se reconocen aunque tengan espacios o signos: `Cool Song!` sirve para `cool-song`. La idea es de MultiSlice; el código está en `source/flux/mods/FluxModFiles.hx`.
+- **Mods de V-Slice en el menú de mods**: si el mod no trae `pack.png` ni `pack.json`, se usan `_polymod_icon.png` (de cualquier tamaño, ajustado a 150x150) y el `title` y la `description` de `_polymod_meta.json`.
+
 ## Compilar
 
 Igual que P-Slice (ver [Building](#building) más abajo): el setup de `setup/` (`windows.bat` en Windows, `unix.sh` en Mac y Linux) instala las librerías y después `lime test windows`. Flux Slice suma tres librerías para NXScript y RuleScript (`hscript` 2.6.0, `rulescript` 0.2.0 y `nxscript` 0.5.8), que el setup ya instala.
