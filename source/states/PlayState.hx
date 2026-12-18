@@ -2721,6 +2721,7 @@ public function triggerEvent(eventName:String, value1:String, value2:String, str
 			FlxG.sound.play(Paths.sound(value1), flValue2);
 	}
 
+	#if FLUX_NIGHTMAREVISION flux.nightmarevision.NMVEvents.trigger(this, eventName, value1, value2); #end // Flux Slice: eventos de NightmareVision (HUD Fade, Set Cam Zoom...) y el onTrigger de sus scripts
 	stagesFunc(function(stage:BaseStage) stage.eventCalled(eventName, value1, value2, flValue1, flValue2, strumTime));
 	callOnScripts('onEvent', [eventName, value1, value2, strumTime]);
 }
@@ -4153,6 +4154,7 @@ public function initHScript(file:String)
 	try
 	{
 		newScript = new HScript(null, file);
+		#if FLUX_NIGHTMAREVISION flux.nightmarevision.NMVScripts.scriptLoaded(newScript, file); #end // Flux Slice: onLoad y lo demás de los scripts de NightmareVision
 		if(newScript.exists("onCreate"))
 			newScript.call('onCreate');
 		trace('initialized hscript interp successfully: $file');

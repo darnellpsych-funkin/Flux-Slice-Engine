@@ -136,6 +136,11 @@ class WeekData {
 			}
 		}
 		#end
+
+		#if FLUX_NIGHTMAREVISION
+		// Flux Slice: semanas de mods de NightmareVision (data/weeks/*.json)
+		flux.nightmarevision.FluxNightmareVision.addWeeks(directories, originalLength);
+		#end
 	}
 
 	private static function addWeek(weekToCheck:String, path:String, directory:String, i:Int, originalLength:Int)
@@ -169,7 +174,11 @@ class WeekData {
 		}
 
 		if(rawJson != null && rawJson.length > 0) {
-			return cast tjson.TJSON.parse(rawJson);
+			var week:Dynamic = tjson.TJSON.parse(rawJson);
+			// Flux Slice: "difficulties" como lista (["Easy", "Normal", "Hard"], así lo guarda NightmareVision): Psych la quiere en un texto
+			if(week != null && Std.isOfType(week.difficulties, Array))
+				week.difficulties = [for (diff in (week.difficulties : Array<Dynamic>)) Std.string(diff)].join(', ');
+			return cast week;
 		}
 		return null;
 	}

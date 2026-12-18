@@ -277,6 +277,7 @@ class Main extends Sprite
 
 
 		trace("Loading game objest...");
+		#if FLUX_NIGHTMAREVISION flux.nightmarevision.FluxNightmareVision.init(); #end // Flux Slice: mods de NightmareVision (las clases funkin.* de sus scripts)
 		var gameObject = new FlxGame(game.width, game.height, game.initialState, #if (flixel < "5.0.0") game.zoom, #end game.framerate, game.framerate,
 			game.skipSplash, game.startFullscreen);
 		// FlxG.game._customSoundTray wants just the class, it calls new from

@@ -149,6 +149,11 @@ class Paths
 			// Flux Slice: el mismo archivo con otras mayúsculas (ver modFolders)
 			if (flux.mods.FluxModFiles.findInMods(modKey) != null || flux.mods.FluxModFiles.find(mods(), modKey) != null)
 				return true;
+
+			#if FLUX_NIGHTMAREVISION
+			if (flux.nightmarevision.FluxNightmareVision.find(modKey) != null) // Flux Slice: en las carpetas de NightmareVision
+				return true;
+			#end
 		}
 		#end
 		return (NativeFileSystem.exists(getPath(key, type, parentFolder, false)));
@@ -288,6 +293,11 @@ class Paths
 			var fileToCheck:String = checkNamedModPath(key, Mods.currentModDirectory);
 			if (NativeFileSystem.exists(fileToCheck))
 				return fileToCheck;
+			#if FLUX_NIGHTMAREVISION
+			var nmvFile:String = flux.nightmarevision.FluxNightmareVision.findIn(Mods.currentModDirectory, key); // Flux Slice: en las carpetas de NightmareVision
+			if (nmvFile != null)
+				return nmvFile;
+			#end
 		}
 
 		for (mod in Mods.getGlobalMods())
@@ -295,6 +305,11 @@ class Paths
 			var fileToCheck:String = checkNamedModPath(key, mod);
 			if (NativeFileSystem.exists(fileToCheck))
 				return fileToCheck;
+			#if FLUX_NIGHTMAREVISION
+			var nmvFile:String = flux.nightmarevision.FluxNightmareVision.findIn(mod, key); // Flux Slice: en las carpetas de NightmareVision
+			if (nmvFile != null)
+				return nmvFile;
+			#end
 		}
 
 		// Flux Slice: el mismo archivo con otras mayúsculas (en Linux y Android importan) o una carpeta de

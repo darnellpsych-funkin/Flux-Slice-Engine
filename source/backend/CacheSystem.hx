@@ -163,6 +163,7 @@ class CacheSystem
 	public static function clearStoredMemory()
 	{
 		#if MODS_ALLOWED flux.mods.FluxModFiles.clear(); #end // Flux Slice: lo que se leyó de las carpetas de los mods (ver Paths.modFolders)
+		#if FLUX_NIGHTMAREVISION flux.nightmarevision.FluxNightmareVision.reset(); #end // Flux Slice: qué mods son de NightmareVision
 		// clear anything not in the tracked assets list
 		for (key in FlxG.bitmap._cache.keys())
 		{
