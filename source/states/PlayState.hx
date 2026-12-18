@@ -544,7 +544,7 @@ class PlayState extends MusicBeatState
 			#end
 		{
 			#if LUA_ALLOWED
-			if (file.toLowerCase().endsWith('.lua'))
+			if (file.toLowerCase().endsWith('.lua') #if FLUX_LUASLICE && !flux.luaslice.FluxLuaSliceMods.owns(folder + file) #end) // Flux Slice: los de LuaSlice no
 				new FunkinLua(folder + file);
 			#end
 			#if LUAU_CLASSIC
@@ -566,6 +566,7 @@ class PlayState extends MusicBeatState
 				initFluxScript(folder + file);
 			#end
 		}
+		#if FLUX_LUASLICE flux.luaslice.FluxLuaSliceMods.startPsychGlobal(this); #end // Flux Slice: .luapg y scripts/*.luap de LuaSlice (Lua de Psych)
 		#end
 
 		var camPos:FlxPoint = FlxPoint.get(girlfriendCameraOffset[0], girlfriendCameraOffset[1]);
@@ -585,6 +586,7 @@ class PlayState extends MusicBeatState
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
 		// STAGE SCRIPTS
 		#if LUA_ALLOWED startLuasNamed('stages/' + curStage + '.lua'); #end
+		#if FLUX_LUASLICE flux.luaslice.FluxLuaSliceMods.startPsychNamed(this, 'stages/' + curStage); #end // Flux Slice: .luap de LuaSlice
 		#if LUAU_CLASSIC startLuasNamed('stages/' + curStage + '.luauc'); #end // Flux Slice: .luauc = el Lua de Psych en Luau
 		#if FLUX_ZS flux.scripting.FluxZS.startNamed('stages/' + curStage + '.zs'); #end // Flux Slice: .zs de ZS Engine
 		#if HSCRIPT_ALLOWED startHScriptsNamed('stages/' + curStage + '.hx'); startHScriptsNamed('stages/' + curStage + '.hscript'); #end // Flux Slice: .hscript es igual que .hx
@@ -714,6 +716,12 @@ class PlayState extends MusicBeatState
 		for (event in eventsPushed)
 			startLuasNamed('custom_events/' + event + '.lua');
 		#end
+		#if FLUX_LUASLICE // Flux Slice: .luap de LuaSlice
+		for (notetype in noteTypes)
+			flux.luaslice.FluxLuaSliceMods.startPsychNamed(this, 'custom_notetypes/' + notetype);
+		for (event in eventsPushed)
+			flux.luaslice.FluxLuaSliceMods.startPsychNamed(this, 'custom_events/' + event);
+		#end
 		#if LUAU_CLASSIC // Flux Slice: .luauc = el Lua de Psych en Luau
 		for (notetype in noteTypes)
 			startLuasNamed('custom_notetypes/' + notetype + '.luauc');
@@ -762,7 +770,7 @@ class PlayState extends MusicBeatState
 			#end
 		{
 			#if LUA_ALLOWED
-			if (file.toLowerCase().endsWith('.lua'))
+			if (file.toLowerCase().endsWith('.lua') #if FLUX_LUASLICE && !flux.luaslice.FluxLuaSliceMods.owns(folder + file) #end) // Flux Slice: los de LuaSlice no
 				new FunkinLua(folder + file);
 			#end
 			#if LUAU_CLASSIC
@@ -784,6 +792,11 @@ class PlayState extends MusicBeatState
 				initFluxScript(folder + file);
 			#end
 		}
+		#end
+
+		#if FLUX_LUASLICE
+		flux.luaslice.FluxLuaSliceMods.startPsychSong(this, songName); // Flux Slice: .luap de la canción (LuaSlice)
+		flux.luaslice.FluxLuaSlice.startGameplay(this); // Flux Slice: los .lua/.luag de los mods de LuaSlice con su API
 		#end
 
 		#if TOUCH_CONTROLS_ALLOWED
@@ -963,6 +976,9 @@ class PlayState extends MusicBeatState
 
 	function startCharacterScripts(name:String)
 	{
+		#if FLUX_LUASLICE
+		flux.luaslice.FluxLuaSliceMods.startPsychNamed(this, 'characters/$name'); // Flux Slice: .luap de LuaSlice
+		#end
 		// Lua
 		#if LUA_ALLOWED
 		var doPush:Bool = false;
@@ -986,6 +1002,9 @@ class PlayState extends MusicBeatState
 			doPush = true;
 		#end
 
+		#if FLUX_LUASLICE
+		if (doPush && flux.luaslice.FluxLuaSliceMods.owns(luaFile)) doPush = false; // Flux Slice: es de LuaSlice
+		#end
 		if (doPush)
 		{
 			for (script in luaArray)
@@ -4095,6 +4114,7 @@ public function spawnNoteSplash(note:Note, strum:StrumNote)
 
 override function destroy()
 {
+	#if FLUX_LUASLICE flux.luaslice.FluxLuaSlice.endGameplay(this); #end // Flux Slice: onDestroy de los scripts de LuaSlice
 	if (psychlua.CustomSubstate.instance != null)
 	{
 		closeSubState();
@@ -4283,6 +4303,9 @@ public function startLuasNamed(luaFile:String)
 	if (NativeFileSystem.exists(luaToLoad))
 	#end
 	{
+		#if FLUX_LUASLICE
+		if (flux.luaslice.FluxLuaSliceMods.owns(luaToLoad)) return false; // Flux Slice: es de LuaSlice
+		#end
 		for (script in luaArray)
 			if (script.scriptName == luaToLoad)
 				return false;
@@ -4480,6 +4503,7 @@ public function callOnScripts(funcToCall:String, args:Array<Dynamic> = null, ign
 	var returnVal:String = LuaUtils.Function_Continue;
 	if (args == null)
 		args = [];
+	#if FLUX_LUASLICE flux.luaslice.FluxLuaSlice.psychCallback(this, funcToCall, args); #end // Flux Slice: onUpdate, onBeatHit... de los scripts de LuaSlice
 	if (exclusions == null)
 		exclusions = [];
 	if (excludeValues == null)

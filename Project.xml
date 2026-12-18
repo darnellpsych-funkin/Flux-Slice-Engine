@@ -73,7 +73,8 @@
 	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || HSCRIPT_PLUS_ALLOWED || SSCRIPT_ALLOWED || LUAU_ALLOWED || VISUALSCRIPT_ALLOWED || NXSCRIPT_ALLOWED || RULESCRIPT_ALLOWED" />
 	<define name="LUA_GLOBAL_ALLOWED" if="LUA_ALLOWED FLUX_SCRIPTS_ALLOWED" /> <!-- Flux Slice: .luag, Lua que corre en todos los menús y canciones -->
 	<define name="FLUX_VSLICE" if="MODS_ALLOWED" />
-	<define name="FLUX_VSLICE_SCRIPTS" if="FLUX_VSLICE RULESCRIPT_ALLOWED" /> <!-- Flux Slice: módulos .hxc de V-Slice (fase 5, usa RuleScript; solo en PC) --> <!-- Flux Slice: mods de V-Slice (fase 1: canciones, charts, audio y semanas) (source/flux/vslice) -->
+	<define name="FLUX_VSLICE_SCRIPTS" if="FLUX_VSLICE RULESCRIPT_ALLOWED" />
+	<define name="FLUX_LUASLICE" if="LUA_ALLOWED FLUX_VSLICE_SCRIPTS" /> <!-- Flux Slice: los .lua/.luag de los mods de LuaSlice (fork de V-Slice con Lua) con su API (source/flux/luaslice) --> <!-- Flux Slice: módulos .hxc de V-Slice (fase 5, usa RuleScript; solo en PC) --> <!-- Flux Slice: mods de V-Slice (fase 1: canciones, charts, audio y semanas) (source/flux/vslice) -->
 	<define name="FLUX_DAVE" if="MODS_ALLOWED" /> <!-- Flux Slice: mods de Dave Engine (VS Dave and Bambi Volume 1): canciones y Freeplay (source/flux/dave) -->
 	<define name="FLUX_DAVE_SCRIPTS" if="FLUX_DAVE FLUX_VSLICE_SCRIPTS" /> <!-- Flux Slice: personajes, escenarios y módulos de Dave Engine con sus .hxc (usa RuleScript; solo en PC) -->
 	<define name="MOONCHART_ALLOWED" if="desktop" /> <!-- Flux Slice: Moonchart 0.5.1: jugar charts de osu!mania, StepMania, Quaver y Codename (source/flux/vendor/moonchart) -->
