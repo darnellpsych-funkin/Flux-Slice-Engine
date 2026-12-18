@@ -1,5 +1,7 @@
 package flux;
 
+using StringTools;
+
 /**
  * Flux: leer archivos igual en Flux Engine y en Flux Slice Engine.
  *
@@ -40,6 +42,31 @@ class FluxFiles
 		return NativeFileSystem.getContent(path);
 		#elseif sys
 		return sys.FileSystem.exists(path) ? sys.io.File.getContent(path) : null;
+		#else
+		return null;
+		#end
+	}
+
+	/** Los bytes del archivo, o null si no se puede leer (para los textos que no son UTF-8). */
+	public static function getBytes(path:String):Null<haxe.io.Bytes>
+	{
+		if (path == null)
+			return null;
+		#if FLUX_SLICE
+		// igual que NativeFileSystem.getContent: los mods en el disco y lo demás en los assets del juego
+		var isModded:Bool = path.startsWith('mods');
+		#if OPENFL_LOOKUP
+		if (!isModded)
+			return openfl.utils.Assets.exists(path) ? openfl.utils.Assets.getBytes(path) : null;
+		#end
+		#if NATIVE_LOOKUP
+		var real:Null<String> = NativeFileSystem.getPathLike(path);
+		return (real != null && !sys.FileSystem.isDirectory(real)) ? sys.io.File.getBytes(real) : null;
+		#else
+		return null;
+		#end
+		#elseif sys
+		return (sys.FileSystem.exists(path) && !sys.FileSystem.isDirectory(path)) ? sys.io.File.getBytes(path) : null;
 		#else
 		return null;
 		#end
