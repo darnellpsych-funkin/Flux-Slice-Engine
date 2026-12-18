@@ -1,6 +1,54 @@
 <!-- Thanks soushimiya for this README template! -->
 <!-- Improved compatibility of back to top link: See: https://github.com/othneildrew/Best-README-Template/pull/73 -->
 <a id="readme-top"></a>
+
+# Flux Slice Engine
+
+Fork de [P-Slice Engine](https://github.com/Psych-Slice/P-Slice) (el cruce de Psych Engine y V-Slice de mikolka9144) con lo de [Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine). P-Slice sigue igual; lo que suma Flux está en `source/flux` y los cambios en el código de P-Slice están marcados con `// Flux Slice:`. Más abajo está el README original de P-Slice.
+
+## FluxScript
+
+[FluxScript](https://github.com/darnellpsych-funkin/FluxScript) es el addon de HScript de Flux (viene incluido en `source/flux/vendor/fluxscript`, no hay que instalar nada). Se escribe como un `.hx` de Psych y además tiene:
+
+- las clases sin `import` y los campos del juego directo (`health = 2`, `camGame.zoom`),
+- textos con variables (`'Hola $nombre'`), `on('beatHit', función)`, `wait`/`every` y `task.wait`,
+- la API de Lua de Psych (`makeLuaSprite`, `doTweenX`, `runTimer`...),
+- `.fluxx` (FluxScript X): además clases dentro del script, propiedades, `static`, `is`, `cast`...
+
+Los `.flux` y `.fluxx` van en las mismas carpetas que los `.hx`: `scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_events/` y `custom_notetypes/`. También:
+
+- **Globales** (corren en todos los menús y canciones): `.fluxg` y `.fluxgx` en `scripts/`, o cualquier `.flux` en `scripts/global/`.
+- **De un menú**: `states/<Menú>.flux`, por ejemplo `mods/MiMod/states/MainMenuState.flux`. Los menús de P-Slice se llaman `TitleState`, `MainMenuState`, `StoryMenuState`, `OptionsState`... El freeplay de P-Slice es un substate encima de `MainMenuState`, así que todavía no tiene script propio.
+- **Desde Lua**: `runFluxScript(código, ?función, ?argumentos)`, `runFluxScriptX(...)`, `addFluxScript('scripts/algo.flux')`, `callFluxScript`, `runFluxFunction('fluxscript', función, argumentos)`... y las palancas del control (`getStick`, `getStickStrength`, `getStickAngle`, `getTrigger`).
+
+```haxe
+// mods/MiMod/scripts/hola.flux
+function onCreatePost() {
+    var texto = new FlxText(0, 20, FlxG.width, 'Hola desde FluxScript en $songName', 24);
+    texto.alignment = 'center';
+    texto.cameras = [camHUD];
+    add(texto);
+}
+
+on('beatHit', function(beat) {
+    if (beat % 4 == 0) camGame.zoom += 0.03;
+});
+```
+
+## Cambios respecto de P-Slice
+
+- El nombre de la app es Flux Slice Engine (el paquete de Android sigue siendo el de P-Slice).
+- No busca actualizaciones de P-Slice (avisaría de versiones de P-Slice, no de Flux Slice).
+- En el celular no manda los errores al Firebase de P-Slice.
+
+## Créditos
+
+- [P-Slice Engine](https://github.com/Psych-Slice/P-Slice): mikolka9144 y los que colaboran en P-Slice (licencia Apache 2.0, en `LICENSE`).
+- [Psych Engine](https://github.com/ShadowMario/FNF-PsychEngine): ShadowMario y su equipo.
+- [Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine) y [FluxScript](https://github.com/darnellpsych-funkin/FluxScript): darnellpsych-funkin.
+
+---
+
 <!--
 *** Thanks for checking out the Best-README-Template. If you have a suggestion
 *** that would make this better, please fork the repo and create a pull request

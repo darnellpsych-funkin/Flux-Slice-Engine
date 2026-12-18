@@ -5,13 +5,14 @@
 	xsi:schemaLocation="http://lime.openfl.org/project/1.0.4 http://lime.openfl.org/xsd/project-1.0.4.xsd">
 	<!-- _________________________ Application Settings _________________________ -->
 
-	<app unless="PROFILE_BUILD || mobile" title="Friday Night Funkin': P-Slice Engine"
-		file="PSliceEngine" packageName="com.mikolka9144.pslice" package="com.mikolka9144.pslice"
+	<!-- Flux Slice: el nombre de la app (lo demás, como el paquete de Android, sigue siendo el de P-Slice) -->
+	<app unless="PROFILE_BUILD || mobile" title="Friday Night Funkin': Flux Slice Engine"
+		file="FluxSliceEngine" packageName="com.mikolka9144.pslice" package="com.mikolka9144.pslice"
 		main="Main" version="3.4.2" company="mikolka9144" />
-	<app if="PROFILE_BUILD" title="P-Slice Engine Profiling build" file="PSliceEngine"
+	<app if="PROFILE_BUILD" title="Flux Slice Engine Profiling build" file="FluxSliceEngine"
 		packageName="com.mikolka9144.testPslice" package="com.mikolka9144.testPslice" main="Main"
 		version="3.4.2" company="mikolka9144" />
-	<app if="mobile" unless="PROFILE_BUILD" title="P-Slice Engine" file="PSliceEngine"
+	<app if="mobile" unless="PROFILE_BUILD" title="Flux Slice Engine" file="FluxSliceEngine"
 		packageName="com.mikolka9144.pslice" package="com.mikolka9144.pslice" main="Main"
 		version="3.4.2" company="mikolka9144" />
 	<!--Switch
@@ -50,6 +51,10 @@
 
 	<!-- Adds support for Psych's lua/HScript files-->
 	<define name="HSCRIPT_ALLOWED" if="desktop || mobile" />
+	<!-- Flux Slice: lo de Flux Engine (source/flux). FLUX_SLICE avisa al código de Flux que corre sobre P-Slice -->
+	<define name="FLUX_SLICE" />
+	<define name="FLUXSCRIPT_ALLOWED" if="HSCRIPT_ALLOWED" /> <!-- .flux y .fluxx: FluxScript, el addon de HScript de Flux (source/flux/vendor/fluxscript) -->
+	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED" /> <!-- los scripts de Flux (por ahora FluxScript), también los globales y los de los menús -->
 	<define name="LUA_ALLOWED" if="cpp" />
 
 	<!-- Enables Discord's Rich Presence integration-->
@@ -63,7 +68,8 @@
 	<define name="TOUCH_CONTROLS_ALLOWED" if="mobile || web || debug" />
 
 	<!-- Do you want to check for P-Slice updates?-->
-	<define name="CHECK_FOR_UPDATES" unless="web || hl" />
+	<!-- Flux Slice: no busca actualizaciones de P-Slice (avisaría de versiones de P-Slice, no de Flux Slice) -->
+	<!-- <define name="CHECK_FOR_UPDATES" unless="web || hl" /> -->
 
 	<!-- Do you want to support playing videos in your build?-->
 	<define name="VIDEOS_ALLOWED" if="desktop || mobile || web" unless="32bits || hl" />
@@ -72,7 +78,8 @@
 	<define name="ATSC_SUPPORT" unless="web"/>
 
 	<!-- Enables special crash handler in case you don't trust your players to report issues properly-->
-	<define name="FIREBASE_CRASH_HANDLER" if="mobile"/>
+	<!-- Flux Slice: sin el reporte de errores de P-Slice en el celular (mandaría los errores de Flux Slice al Firebase de P-Slice) -->
+	<!-- <define name="FIREBASE_CRASH_HANDLER" if="mobile"/> -->
 
 	<!-- Displays a "Touch here to play" screen-->
 	<define name="TOUCH_HERE_TO_PLAY" if="TOUCH_CONTROLS_ALLOWED debug" />
@@ -151,6 +158,7 @@
 	<set name="BUILD_DIR" value="export/32bit" if="32bits" />
 
 	<classpath name="source" />
+	<classpath name="source/flux/vendor/fluxscript/src" if="FLUXSCRIPT_ALLOWED" /> <!-- FluxScript (paquete fluxscript), de github.com/darnellpsych-funkin/FluxScript -->
 	<java if="android" path="source/external/android/java" />
 
 	<!-- __________________________ Game Assets & Etc. __________________________ -->
