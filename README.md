@@ -38,10 +38,12 @@ on('beatHit', function(beat) {
 
 ## Otros lenguajes
 
-Flux Slice también trae otros lenguajes de Flux Engine, sin librerías que instalar: los HScript de otros engines (incluidos en `source/flux/vendor`) y los que Flux hizo de cero en Haxe (en `source/flux/langs`). Van en las mismas carpetas que los `.flux` (canciones, escenarios, personajes, eventos, notetypes, `states/` y los globales) y tienen el preset de los `.hxs` de Flux:
+Flux Slice también trae los otros lenguajes de Flux Engine: los HScript de otros engines (incluidos en `source/flux/vendor`), los que Flux hizo de cero en Haxe (en `source/flux/langs`) y dos que vienen en librerías, NXScript y RuleScript (el setup las instala). Van en las mismas carpetas que los `.flux` (canciones, escenarios, personajes, eventos, notetypes, `states/` y los globales) y tienen el preset de los `.hxs` de Flux:
 
 | Lenguaje | Extensión | De dónde viene |
 |---|---|---|
+| NXScript | `.nx`, `.nxs` | [nxscript 0.5.8](https://github.com/senioritaelizabeth/NxScript) (librería; solo en PC) |
+| RuleScript | `.rhx` | [rulescript 0.2.0](https://github.com/Kriptel/RuleScript) + hscript 2.6.0 (librerías; solo en PC) |
 | HScript expandido | `.hxs` | [hscript-improved](https://github.com/CodenameCrew/hscript-improved) de Codename Engine (`source/flux/vendor/hsimproved`) |
 | hscript-plus | `.hsp` | [hscript-plus](https://github.com/DleanJeans/hscript-plus) de Dlean Jeans (`source/flux/vendor/hsplus`) |
 | SScript | `.ss` | [SScript 24.0.0](https://github.com/ThomasDarkson/SScript) (`source/flux/vendor/sscript`) |
@@ -55,7 +57,7 @@ Flux Slice también trae otros lenguajes de Flux Engine, sin librerías que inst
 | EScript | `.escript` | [EScript](https://github.com/EScript/EScript) de Claudius Jähn |
 | MScript | `.mscript` | [mscript](https://github.com/chrisrink10/mscript) de Chris Rink |
 
-Los globales llevan una `g` al final (`.hxsg`, `.ssg`, `.luaug`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.vscriptg`...). Los `.luauc` y los `.zs` van donde van los `.lua` (también en el editor de charts, para los notetypes, y con `addLuaScript`). Desde Lua: `runHScriptImproved`, `runHScriptPlus`, `runSScript`, `runLuau`, `runTScript`, `runTScriptClassic`, `runFScript`, `runEScript` y `runMScript`. Cómo se escribe cada uno está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#tscript-tscript).
+Los globales llevan una `g` al final (`.rhxg`, `.nxg`, `.nxsg`, `.hspg`, `.hxsg`, `.ssg`, `.luaug`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.vscriptg`...). Los `.luauc` y los `.zs` van donde van los `.lua` (también en el editor de charts, para los notetypes, y con `addLuaScript`). Desde Lua: `runRuleScript`, `runNXScript`, `runHScriptImproved`, `runHScriptPlus`, `runSScript`, `runLuau`, `runTScript`, `runTScriptClassic`, `runFScript`, `runEScript` y `runMScript`. Cómo se escribe cada uno está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#tscript-tscript).
 
 ### Lua global (`.luag`)
 
@@ -64,6 +66,12 @@ Es el Lua de Psych, pero corre en todo el juego: en los menús y en las cancione
 ### Nombres de Psych 0.6 en Lua
 
 Los `.lua` hechos para Psych 0.6 que usan los nombres viejos, como `getPropertyFromClass('ClientPrefs', 'globalAntialiasing')` o `'MainMenuState'` sin el paquete, también funcionan: Flux Slice busca la clase en los paquetes de Psych 1.0 y de P-Slice (`backend.ClientPrefs`, `mikolka.vslice.ui.MainMenuState`...) y las opciones en `ClientPrefs.data`.
+
+## Compilar
+
+Igual que P-Slice (ver [Building](#building) más abajo): el setup de `setup/` (`windows.bat` en Windows, `unix.sh` en Mac y Linux) instala las librerías y después `lime test windows`. Flux Slice suma tres librerías para NXScript y RuleScript (`hscript` 2.6.0, `rulescript` 0.2.0 y `nxscript` 0.5.8), que el setup ya instala.
+
+Si también compilas Flux Engine en la misma PC, corre `haxelib newrepo` en la carpeta de Flux Slice antes del setup: P-Slice usa otras versiones de lime, openfl, flixel y hxcpp (las de git del setup), y con su propia carpeta de librerías no se pisan con las de Flux.
 
 ## Cambios respecto de P-Slice
 
@@ -76,6 +84,7 @@ Los `.lua` hechos para Psych 0.6 que usan los nombres viejos, como `getPropertyF
 - [P-Slice Engine](https://github.com/Psych-Slice/P-Slice): mikolka9144 y los que colaboran en P-Slice (licencia Apache 2.0, en `LICENSE`).
 - [Psych Engine](https://github.com/ShadowMario/FNF-PsychEngine): ShadowMario y su equipo.
 - [Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine) y [FluxScript](https://github.com/darnellpsych-funkin/FluxScript): darnellpsych-funkin.
+- [RuleScript](https://github.com/Kriptel/RuleScript) de Kriptel (MIT), [NxScript](https://github.com/senioritaelizabeth/NxScript) de senioritaelizabeth (MIT) y [hscript](https://github.com/HaxeFoundation/hscript) de la Haxe Foundation (MIT), como librerías.
 - [hscript-improved](https://github.com/CodenameCrew/hscript-improved) (Codename Crew, sobre hscript de la Haxe Foundation, MIT), [hscript-plus](https://github.com/DleanJeans/hscript-plus) (Dlean Jeans, MIT) [SScript](https://github.com/ThomasDarkson/SScript) (Apache 2.0), [Luau](https://github.com/luau-lang/luau) (Roblox, MIT; también la licencia de Lua) y el transpilador de ZS de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (SuperHero2010, Apache 2.0): sus licencias están en sus carpetas de `source/flux/vendor`.
 - Visual Script está basado en [VisualScriptEngine](https://github.com/kovacsv/VisualScriptEngine) de Viktor Kovacs (su licencia está en `source/flux/visualscript`).
 - Los lenguajes de `source/flux/langs` son de sus autores (TScript de Tobias Glasmachers, el TScript clásico de Kevery, FScript de Magnus Opera, EScript de Claudius Jähn y mscript de Chris Rink); Flux los hizo de cero en Haxe siguiendo su documentación.
