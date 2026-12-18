@@ -66,7 +66,8 @@
 	<!-- Flux Slice: Luau, el Lua de Roblox, compilado dentro del juego (source/flux/vendor/luau); solo en PC (C++) -->
 	<define name="LUAU_ALLOWED" if="desktop cpp" /> <!-- .luau -->
 	<define name="LUAU_CLASSIC" if="LUA_ALLOWED LUAU_ALLOWED" /> <!-- .luauc: los scripts de Lua de Psych (getProperty, makeLuaSprite...) corriendo en Luau -->
-	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || HSCRIPT_PLUS_ALLOWED || SSCRIPT_ALLOWED || LUAU_ALLOWED" />
+	<define name="VISUALSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- Flux Slice: .vscript, nodos basados en VisualScriptEngine (source/flux/visualscript); el editor está en el menú de editores (en PC) -->
+	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || HSCRIPT_PLUS_ALLOWED || SSCRIPT_ALLOWED || LUAU_ALLOWED || VISUALSCRIPT_ALLOWED" />
 	<define name="LUA_GLOBAL_ALLOWED" if="LUA_ALLOWED FLUX_SCRIPTS_ALLOWED" /> <!-- Flux Slice: .luag, Lua que corre en todos los menús y canciones -->
 	<define name="FLUX_ZS" if="LUA_ALLOWED" /> <!-- Flux Slice: .zs, los scripts de ZS Engine pasados a Lua con su transpilador (source/flux/vendor/zsscript) --> <!-- los scripts de Flux, también los globales y los de los menús -->
 	<define name="LUA_ALLOWED" if="cpp" />
