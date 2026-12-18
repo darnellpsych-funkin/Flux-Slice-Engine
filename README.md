@@ -15,7 +15,7 @@ Fork de [P-Slice Engine](https://github.com/Psych-Slice/P-Slice) (el cruce de Ps
 - la API de Lua de Psych (`makeLuaSprite`, `doTweenX`, `runTimer`...),
 - `.fluxx` (FluxScript X): además clases dentro del script, propiedades, `static`, `is`, `cast`...
 
-Los `.flux` y `.fluxx` van en las mismas carpetas que los `.hx`: `scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_events/` y `custom_notetypes/`. También:
+Los `.flux` y `.fluxx` van en las mismas carpetas que los `.hx`: `scripts/`, `data/<canción>/`, `stages/`, `characters/`, `custom_events/` y `custom_notetypes/` (los notetypes hechos con scripts de Flux también salen en el editor de charts). Como en Flux, `.hscript` es lo mismo que `.hx`. También:
 
 - **Globales** (corren en todos los menús y canciones): `.fluxg` y `.fluxgx` en `scripts/`, o cualquier `.flux` en `scripts/global/`.
 - **De un menú**: `states/<Menú>.flux`, por ejemplo `mods/MiMod/states/MainMenuState.flux`. Los menús de P-Slice se llaman `TitleState`, `MainMenuState`, `StoryMenuState`, `OptionsState`...
