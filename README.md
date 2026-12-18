@@ -36,6 +36,20 @@ on('beatHit', function(beat) {
 });
 ```
 
+## Otros lenguajes
+
+Flux Slice también trae los lenguajes de Flux Engine hechos de cero en Haxe (en `source/flux/langs`, sin librerías). Van en las mismas carpetas que los `.flux` (canciones, escenarios, personajes, eventos, notetypes, `states/` y los globales) y tienen el preset de los `.hxs` de Flux:
+
+| Lenguaje | Extensión | De dónde viene |
+|---|---|---|
+| TScript | `.tscript` | [TScript](https://github.com/TGlas/tscript) de Tobias Glasmachers |
+| TScript clásico | `.tss` | El TScript tipo C de Kevery (2004, [tscripta.sourceforge.net](http://tscripta.sourceforge.net)) |
+| FScript | `.fss` | [FScript](https://github.com/FScriptLang/FScript) de Magnus Opera, tipo F#/ML |
+| EScript | `.escript` | [EScript](https://github.com/EScript/EScript) de Claudius Jähn |
+| MScript | `.mscript` | [mscript](https://github.com/chrisrink10/mscript) de Chris Rink |
+
+Los globales llevan una `g` al final (`.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`). Desde Lua: `runTScript`, `runTScriptClassic`, `runFScript`, `runEScript` y `runMScript`. Cómo se escribe cada uno está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#tscript-tscript).
+
 ## Cambios respecto de P-Slice
 
 - El nombre de la app es Flux Slice Engine (el paquete de Android sigue siendo el de P-Slice).
@@ -47,6 +61,7 @@ on('beatHit', function(beat) {
 - [P-Slice Engine](https://github.com/Psych-Slice/P-Slice): mikolka9144 y los que colaboran en P-Slice (licencia Apache 2.0, en `LICENSE`).
 - [Psych Engine](https://github.com/ShadowMario/FNF-PsychEngine): ShadowMario y su equipo.
 - [Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine) y [FluxScript](https://github.com/darnellpsych-funkin/FluxScript): darnellpsych-funkin.
+- Los lenguajes de `source/flux/langs` son de sus autores (TScript de Tobias Glasmachers, el TScript clásico de Kevery, FScript de Magnus Opera, EScript de Claudius Jähn y mscript de Chris Rink); Flux los hizo de cero en Haxe siguiendo su documentación.
 
 ---
 

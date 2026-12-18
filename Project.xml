@@ -54,7 +54,12 @@
 	<!-- Flux Slice: lo de Flux Engine (source/flux). FLUX_SLICE avisa al código de Flux que corre sobre P-Slice -->
 	<define name="FLUX_SLICE" />
 	<define name="FLUXSCRIPT_ALLOWED" if="HSCRIPT_ALLOWED" /> <!-- .flux y .fluxx: FluxScript, el addon de HScript de Flux (source/flux/vendor/fluxscript) -->
-	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED" /> <!-- los scripts de Flux (por ahora FluxScript), también los globales y los de los menús -->
+	<!-- Flux Slice: los lenguajes de Flux hechos en Haxe (source/flux/langs), sin librerías -->
+	<define name="TSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .tscript: TScript de Tobias Glasmachers (y .tss, el TScript clásico de Kevery) -->
+	<define name="FSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .fss: FScript, el lenguaje tipo F# de Magnus Opera -->
+	<define name="ESCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .escript: EScript de Claudius Jähn -->
+	<define name="MSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .mscript: mscript de Chris Rink -->
+	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED" /> <!-- los scripts de Flux, también los globales y los de los menús -->
 	<define name="LUA_ALLOWED" if="cpp" />
 
 	<!-- Enables Discord's Rich Presence integration-->

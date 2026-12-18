@@ -36,9 +36,8 @@ class LangText
 	/** El texto de un archivo (null si no existe). */
 	public static function read(path:String):String
 	{
-		if (path == null || !sys.FileSystem.exists(path) || sys.FileSystem.isDirectory(path))
-			return null;
-		return decode(sys.io.File.getBytes(path));
+		var bytes:Null<haxe.io.Bytes> = flux.FluxFiles.getBytes(path); // Flux Slice: con NativeFileSystem (también los assets del APK)
+		return bytes != null ? decode(bytes) : null;
 	}
 
 	/**
@@ -48,17 +47,17 @@ class LangText
 	public static function findIgnoreCase(dir:String, path:String):String
 	{
 		var direct:String = dir.length > 0 ? dir + '/' + path : path;
-		if (sys.FileSystem.exists(direct))
+		if (flux.FluxFiles.exists(direct))
 			return direct;
 		var current:String = dir.length > 0 ? dir : '.';
 		for (part in path.split('/'))
 		{
 			if (part == '' || part == '.')
 				continue;
-			if (!sys.FileSystem.exists(current) || !sys.FileSystem.isDirectory(current))
+			if (!flux.FluxFiles.isDirectory(current))
 				return null;
 			var found:String = null;
-			for (entry in sys.FileSystem.readDirectory(current))
+			for (entry in flux.FluxFiles.readDirectory(current))
 				if (entry.toLowerCase() == part.toLowerCase())
 				{
 					found = entry;
