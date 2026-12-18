@@ -45,13 +45,15 @@ Flux Slice también trae otros lenguajes de Flux Engine, sin librerías que inst
 | HScript expandido | `.hxs` | [hscript-improved](https://github.com/CodenameCrew/hscript-improved) de Codename Engine (`source/flux/vendor/hsimproved`) |
 | hscript-plus | `.hsp` | [hscript-plus](https://github.com/DleanJeans/hscript-plus) de Dlean Jeans (`source/flux/vendor/hsplus`) |
 | SScript | `.ss` | [SScript 24.0.0](https://github.com/ThomasDarkson/SScript) (`source/flux/vendor/sscript`) |
+| Luau | `.luau` | [Luau](https://github.com/luau-lang/luau), el Lua de Roblox (`source/flux/vendor/luau`, se compila con el juego; solo en PC) |
+| Luau clásico | `.luauc` | Los `.lua` de Psych (`getProperty`, `makeLuaSprite`...) corriendo en Luau (solo en PC) |
 | TScript | `.tscript` | [TScript](https://github.com/TGlas/tscript) de Tobias Glasmachers |
 | TScript clásico | `.tss` | El TScript tipo C de Kevery (2004, [tscripta.sourceforge.net](http://tscripta.sourceforge.net)) |
 | FScript | `.fss` | [FScript](https://github.com/FScriptLang/FScript) de Magnus Opera, tipo F#/ML |
 | EScript | `.escript` | [EScript](https://github.com/EScript/EScript) de Claudius Jähn |
 | MScript | `.mscript` | [mscript](https://github.com/chrisrink10/mscript) de Chris Rink |
 
-Los globales llevan una `g` al final (`.hxsg`, `.ssg`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`...). Desde Lua: `runHScriptImproved`, `runHScriptPlus`, `runSScript`, `runTScript`, `runTScriptClassic`, `runFScript`, `runEScript` y `runMScript`. Cómo se escribe cada uno está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#tscript-tscript).
+Los globales llevan una `g` al final (`.hxsg`, `.ssg`, `.luaug`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`...). Los `.luauc` van donde van los `.lua` (también en el editor de charts, para los notetypes). Desde Lua: `runHScriptImproved`, `runHScriptPlus`, `runSScript`, `runLuau`, `runTScript`, `runTScriptClassic`, `runFScript`, `runEScript` y `runMScript`. Cómo se escribe cada uno está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#tscript-tscript).
 
 ## Cambios respecto de P-Slice
 
@@ -64,7 +66,7 @@ Los globales llevan una `g` al final (`.hxsg`, `.ssg`, `.tscriptg`, `.tssg`, `.f
 - [P-Slice Engine](https://github.com/Psych-Slice/P-Slice): mikolka9144 y los que colaboran en P-Slice (licencia Apache 2.0, en `LICENSE`).
 - [Psych Engine](https://github.com/ShadowMario/FNF-PsychEngine): ShadowMario y su equipo.
 - [Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine) y [FluxScript](https://github.com/darnellpsych-funkin/FluxScript): darnellpsych-funkin.
-- [hscript-improved](https://github.com/CodenameCrew/hscript-improved) (Codename Crew, sobre hscript de la Haxe Foundation, MIT), [hscript-plus](https://github.com/DleanJeans/hscript-plus) (Dlean Jeans, MIT) y [SScript](https://github.com/ThomasDarkson/SScript) (Apache 2.0): sus licencias están en sus carpetas de `source/flux/vendor`.
+- [hscript-improved](https://github.com/CodenameCrew/hscript-improved) (Codename Crew, sobre hscript de la Haxe Foundation, MIT), [hscript-plus](https://github.com/DleanJeans/hscript-plus) (Dlean Jeans, MIT) [SScript](https://github.com/ThomasDarkson/SScript) (Apache 2.0) y [Luau](https://github.com/luau-lang/luau) (Roblox, MIT; también la licencia de Lua): sus licencias están en sus carpetas de `source/flux/vendor`.
 - Los lenguajes de `source/flux/langs` son de sus autores (TScript de Tobias Glasmachers, el TScript clásico de Kevery, FScript de Magnus Opera, EScript de Claudius Jähn y mscript de Chris Rink); Flux los hizo de cero en Haxe siguiendo su documentación.
 
 ---

@@ -63,7 +63,10 @@
 	<define name="HSCRIPT_IMPROVED_ALLOWED" if="desktop || mobile" /> <!-- .hxs: hscript-improved de Codename Engine (source/flux/vendor/hsimproved) -->
 	<define name="HSCRIPT_PLUS_ALLOWED" if="desktop || mobile" /> <!-- .hsp: hscript-plus (source/flux/vendor/hsplus) -->
 	<define name="SSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .ss: SScript 24 (source/flux/vendor/sscript) -->
-	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || HSCRIPT_PLUS_ALLOWED || SSCRIPT_ALLOWED" /> <!-- los scripts de Flux, también los globales y los de los menús -->
+	<!-- Flux Slice: Luau, el Lua de Roblox, compilado dentro del juego (source/flux/vendor/luau); solo en PC (C++) -->
+	<define name="LUAU_ALLOWED" if="desktop cpp" /> <!-- .luau -->
+	<define name="LUAU_CLASSIC" if="LUA_ALLOWED LUAU_ALLOWED" /> <!-- .luauc: los scripts de Lua de Psych (getProperty, makeLuaSprite...) corriendo en Luau -->
+	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || HSCRIPT_PLUS_ALLOWED || SSCRIPT_ALLOWED || LUAU_ALLOWED" /> <!-- los scripts de Flux, también los globales y los de los menús -->
 	<define name="LUA_ALLOWED" if="cpp" />
 
 	<!-- Enables Discord's Rich Presence integration-->
