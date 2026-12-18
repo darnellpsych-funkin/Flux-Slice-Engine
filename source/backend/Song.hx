@@ -147,6 +147,18 @@ class Song
 
 		if(NativeFileSystem.exists(_lastPath))
 			rawData = NativeFileSystem.getContent(_lastPath);
+		#if MOONCHART_ALLOWED
+		else
+		{
+			// Flux Slice: charts de osu!mania, StepMania, Quaver y Codename (Moonchart)
+			var moonSong:SwagSong = flux.moonchart.FluxMoonchart.getChart(jsonInput, folder);
+			if(moonSong != null)
+			{
+				_lastPath = flux.moonchart.FluxMoonchart.lastChartPath; // el editor guarda al lado del original
+				return moonSong;
+			}
+		}
+		#end
 
 
 		return rawData != null ? parseJSON(rawData, jsonInput) : null;
