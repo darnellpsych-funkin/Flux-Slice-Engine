@@ -68,6 +68,10 @@ class OptionsState extends MusicBeatState
 			case 'Language':
 				openSubState(new options.LanguageSubState());
 			#end
+			#if FLUX_LUASLICE
+			default:
+				flux.luaslice.FluxLuaSliceOptions.open(this, label); // Flux Slice: páginas de opciones de los scripts de LuaSlice
+			#end
 		}
 	}
 
@@ -100,6 +104,9 @@ class OptionsState extends MusicBeatState
 		grpOptions = new FlxTypedGroup<Alphabet>();
 		add(grpOptions);
 
+		#if FLUX_LUASLICE
+		flux.luaslice.FluxLuaSliceOptions.prepare(this, options); // Flux Slice: scripts/options de LuaSlice y sus páginas
+		#end
 		for (num => option in options)
 		{
 			var optionText:Alphabet = new Alphabet(0, 0, Language.getPhrase('options_$option', option), true);

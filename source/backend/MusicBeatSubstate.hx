@@ -103,6 +103,7 @@ class MusicBeatSubstate extends FlxSubState
 		removeTouchPad();
 		removeHitbox();
 		#if FLUX_SCRIPTS_ALLOWED flux.scripting.FluxStateScripts.onSubStateDestroy(this); #end // Flux Slice
+		#if FLUX_LUASLICE flux.luaslice.FluxLuaSliceStates.subStateDestroy(this); #end // Flux Slice
 		
 		super.destroy();
 	}
@@ -111,12 +112,14 @@ class MusicBeatSubstate extends FlxSubState
 	override function destroy() // Flux Slice: sin los controles táctiles no está el destroy de arriba
 	{
 		flux.scripting.FluxStateScripts.onSubStateDestroy(this);
+		#if FLUX_LUASLICE flux.luaslice.FluxLuaSliceStates.subStateDestroy(this); #end
 		super.destroy();
 	}
 	#end
 	override function update(elapsed:Float)
 	{
 		#if FLUX_SCRIPTS_ALLOWED flux.scripting.FluxStateScripts.onSubStateUpdate(this, elapsed); #end // Flux Slice: scripts de substates (states/<Substate>.flux)
+		#if FLUX_LUASLICE flux.luaslice.FluxLuaSliceStates.subStateUpdate(this, elapsed); #end // Flux Slice: scripts/freeplay de LuaSlice
 		//everyStep();
 		if(!persistentUpdate) MusicBeatState.timePassedOnState += elapsed;
 		var oldStep:Int = curStep;
@@ -130,6 +133,11 @@ class MusicBeatSubstate extends FlxSubState
 			{
 				stepHit();
 				#if FLUX_SCRIPTS_ALLOWED flux.scripting.FluxStateScripts.onSubStateStepHit(this, curStep, curBeat); #end // Flux Slice: onStepHit y onBeatHit
+				#if FLUX_LUASLICE
+				flux.luaslice.FluxLuaSliceStates.stepHit(this, curStep); // Flux Slice: los scripts de LuaSlice del freeplay
+				if (curStep % 4 == 0)
+					flux.luaslice.FluxLuaSliceStates.beatHit(this, curBeat);
+				#end
 			}
 
 			if(PlayState.SONG != null)
