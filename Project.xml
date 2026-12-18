@@ -59,7 +59,11 @@
 	<define name="FSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .fss: FScript, el lenguaje tipo F# de Magnus Opera -->
 	<define name="ESCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .escript: EScript de Claudius Jähn -->
 	<define name="MSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .mscript: mscript de Chris Rink -->
-	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED" /> <!-- los scripts de Flux, también los globales y los de los menús -->
+	<!-- Flux Slice: los HScript de otros engines, incluidos en source/flux/vendor (sin haxelib) -->
+	<define name="HSCRIPT_IMPROVED_ALLOWED" if="desktop || mobile" /> <!-- .hxs: hscript-improved de Codename Engine (source/flux/vendor/hsimproved) -->
+	<define name="HSCRIPT_PLUS_ALLOWED" if="desktop || mobile" /> <!-- .hsp: hscript-plus (source/flux/vendor/hsplus) -->
+	<define name="SSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .ss: SScript 24 (source/flux/vendor/sscript) -->
+	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || HSCRIPT_PLUS_ALLOWED || SSCRIPT_ALLOWED" /> <!-- los scripts de Flux, también los globales y los de los menús -->
 	<define name="LUA_ALLOWED" if="cpp" />
 
 	<!-- Enables Discord's Rich Presence integration-->
@@ -163,6 +167,7 @@
 	<set name="BUILD_DIR" value="export/32bit" if="32bits" />
 
 	<classpath name="source" />
+	<classpath name="source/flux/vendor/sscript/src" if="SSCRIPT_ALLOWED" /> <!-- Flux Slice: SScript (paquetes hscript.SScript, hscriptBase y tea) -->
 	<classpath name="source/flux/vendor/fluxscript/src" if="FLUXSCRIPT_ALLOWED" /> <!-- FluxScript (paquete fluxscript), de github.com/darnellpsych-funkin/FluxScript -->
 	<java if="android" path="source/external/android/java" />
 
@@ -377,6 +382,13 @@
 	<!-- more verbose HScript-->
 
 	<haxedef name="hscriptPos" if="HSCRIPT_ALLOWED" />
+
+	<!-- Flux Slice: las clases de Haxe que los .hxs (hscript-improved) usan sin que el juego las use -->
+	<haxeflag name="--macro" value="keep('IntIterator')" if="HSCRIPT_IMPROVED_ALLOWED" />
+	<haxeflag name="--macro" value="keep('EReg')" if="HSCRIPT_IMPROVED_ALLOWED" />
+	<haxeflag name="--macro" value="keep('StringTools')" if="HSCRIPT_IMPROVED_ALLOWED" />
+	<haxeflag name="--macro" value="keep('Lambda')" if="HSCRIPT_IMPROVED_ALLOWED" />
+	<haxeflag name="--macro" value="keep('DateTools')" if="HSCRIPT_IMPROVED_ALLOWED" />
 
 	<!-- _________________________________ Custom _______________________________ -->
 
