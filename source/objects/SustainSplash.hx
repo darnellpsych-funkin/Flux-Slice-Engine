@@ -67,7 +67,9 @@ class SustainSplash extends FlxSprite
 
 		strumNote = strum;
 		alpha = ClientPrefs.data.holdSplashAlpha - (1 - strumNote.alpha);
-		offset.set(PlayState.isPixelStage ? 112.5 : 106.25, 100);
+		// Flux Slice: multi-keys, con receptores más chicos la cobertura se achica y queda centrada (en 4K no cambia nada)
+		scale.set(flux.keys.FluxKeys.noteScale, flux.keys.FluxKeys.noteScale);
+		offset.set((PlayState.isPixelStage ? 112.5 : 106.25) + flux.keys.FluxKeys.splashShift, 100 + flux.keys.FluxKeys.splashShift);
 
 		if (timer != null)
 			timer.cancel();

@@ -346,7 +346,9 @@ class PlayState extends MusicBeatState
 		PauseSubState.songName = null; // Reset to default
 		playbackRate = ClientPrefs.getGameplaySetting('songspeed');
 
-		keysArray = ['note_left', 'note_down', 'note_up', 'note_right'];
+		// Flux Slice: multi-keys (4 a 17 teclas). En 4K son note_left, note_down, note_up y note_right, como siempre
+		keysArray = flux.keys.FluxKeys.setupSong(SONG);
+		singAnimations = flux.keys.FluxKeys.singAnimations();
 
 		if (FlxG.sound.music != null)
 			FlxG.sound.music.stop();
@@ -357,6 +359,7 @@ class PlayState extends MusicBeatState
 		instakillOnMiss = ClientPrefs.getGameplaySetting('instakill');
 		practiceMode = ClientPrefs.getGameplaySetting('practice');
 		cpuControlled = ClientPrefs.getGameplaySetting('botplay');
+		if (flux.keys.FluxKeys.needsBotplay) cpuControlled = true; // Flux Slice: con más de 17 teclas no hay controles, se juega con botplay
 		guitarHeroSustains = ClientPrefs.data.guitarHeroSustains;
 
 		// var gameCam:FlxCamera = FlxG.camera;
@@ -1724,7 +1727,9 @@ class PlayState extends MusicBeatState
 		}
 
 		var oldNote:Note = null;
-		var sectionsData:Array<SwagSection> = PlayState.SONG.notes;
+		// Flux Slice: multi-keys, si se juega con otra cantidad de teclas se usa una copia convertida del chart
+		totalColumns = flux.keys.FluxKeys.current;
+		var sectionsData:Array<SwagSection> = flux.keys.FluxKeys.prepareSections(PlayState.SONG);
 		var ghostNotesCaught:Int = 0;
 		var daBpm:Float = Conductor.bpm;
 
@@ -1935,14 +1940,14 @@ class PlayState extends MusicBeatState
 		var playerStrumLineY = strumLineY;
 
 		#if TOUCH_CONTROLS_ALLOWED
-		final isHitboxArrowMode = ClientPrefs.data.extraHints == "ARROWS" && ClientPrefs.data.middleScroll;
+		final isHitboxArrowMode = ClientPrefs.data.extraHints == "ARROWS" && ClientPrefs.data.middleScroll && flux.keys.FluxKeys.current == 4; // Flux Slice: solo en 4K
 		if(isHitboxArrowMode && ClientPrefs.data.downScroll) playerStrumLineY -= 50;
 		Note.swagWidth = 160 * (isHitboxArrowMode ? 0.8 : 0.7);
 		#else
 		final isHitboxArrowMode = false;
 		#end
 
-		for (i in 0...4)
+		for (i in 0...flux.keys.FluxKeys.current) // Flux Slice: multi-keys
 		{
 		// FlxG.log.add(i);
 		var targetAlpha:Float = 1;
@@ -1960,7 +1965,7 @@ class PlayState extends MusicBeatState
 		{
 			// babyArrow.y -= 10;
 			babyArrow.alpha = 0;
-			FlxTween.tween(babyArrow, {/*y: babyArrow.y + 10,*/ alpha: targetAlpha}, 1, {ease: FlxEase.circOut, startDelay: 0.5 + (0.2 * i)});
+			FlxTween.tween(babyArrow, {/*y: babyArrow.y + 10,*/ alpha: targetAlpha}, 1, {ease: FlxEase.circOut, startDelay: 0.5 + flux.keys.FluxKeys.introDelay(i)});
 		}
 		else
 			babyArrow.alpha = targetAlpha;
@@ -2004,6 +2009,7 @@ class PlayState extends MusicBeatState
 
 		strumLineNotes.add(babyArrow);
 		babyArrow.playerPosition();
+		flux.keys.FluxKeys.placeStrum(babyArrow, i, player); // Flux Slice: multi-keys (en 4K no hace nada)
 	}
 }
 
@@ -2238,7 +2244,7 @@ override public function update(elapsed:Float)
 	FlxG.watch.addQuick("stepShit", curStep);
 
 	// RESET = Quick Game Over Screen
-	if (!ClientPrefs.data.noReset && controls.RESET && canReset && !inCutscene && startedCountdown && !endingSong)
+	if (!ClientPrefs.data.noReset && controls.RESET && canReset && !inCutscene && startedCountdown && !endingSong && !flux.keys.FluxKeys.blocksReset) // Flux Slice: multi-keys, R puede ser una tecla de nota
 	{
 		health = 0;
 		trace("RESET = True");
@@ -3071,7 +3077,7 @@ public function endSong()
 
 			#if !switch
 			// !! We have to save the score for current song BEFORE loading the next one
-			if (!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay'))
+			if (!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay') && !flux.keys.FluxKeys.needsBotplay) // Flux Slice: multi-keys con botplay obligado
 			{
 				var percent:Float = ratingPercent;
 				if (Math.isNaN(percent))
@@ -3094,7 +3100,7 @@ public function endSong()
 				canResync = false;
 
 				// if ()
-				if (!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay'))
+				if (!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay') && !flux.keys.FluxKeys.needsBotplay) // Flux Slice: multi-keys con botplay obligado
 				{
 					StoryMenuState.weekCompleted.set(WeekData.weeksList[storyWeek], true);
 
@@ -3146,7 +3152,7 @@ public function endSong()
 			changedDifficulty = false;
 
 			#if !switch
-			if (!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay'))
+			if (!ClientPrefs.getGameplaySetting('practice') && !ClientPrefs.getGameplaySetting('botplay') && !flux.keys.FluxKeys.needsBotplay) // Flux Slice: multi-keys con botplay obligado
 			{
 				var percent:Float = ratingPercent;
 				if (Math.isNaN(percent))
@@ -4173,6 +4179,7 @@ override function destroy()
 	FlxG.animationTimeScale = 1;
 
 	Note.globalRgbShaders = [];
+	flux.keys.FluxKeys.reset(); // Flux Slice: multi-keys, los menús vuelven a 4K
 	backend.NoteTypesConfig.clearNoteTypesData();
 
 	NoteSplash.configs.clear();

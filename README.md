@@ -81,6 +81,24 @@ Lo que Flux Engine hace para jugar mods de otros engines también va llegando a 
 - **Mods de [Dave Engine](https://github.com/T5mpler/VsDnB-Volume1)** (VS Dave and Bambi Volume 1, Polymod): se copia la carpeta del mod a `mods/`; los mods de fans también necesitan VsDnB Volume 1 como mod (`assets/preload/` en `mods/VsDnB/`, `assets/shared/` en `mods/VsDnB/shared/` y `assets/songs/` en `mods/VsDnB/songs/`). Canciones (`data/songs/<id>/<id>-metadata.json` y `-chart.json`, y cada `-chart-<variación>.json` como una dificultad más) en una semana "<mod> (Dave Engine)" del Freeplay, los íconos de `images/iconGrid/`, y en PC (con RuleScript) sus personajes (`data/characters/<id>.json` + `scripts/characters/<id>.hxc`), escenarios (`data/stages/<id>.json` + `scripts/stages/<id>.hxc`), módulos (`scripts/modules/`, `SongModule` y `Module`), textos (`locale/`) y lo del PlayState de Dave para los scripts (`switchDad`, `camGameZoom`, `ghostTapping`...). Detalles y lo que todavía no está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#mods-de-dave-engine-vs-dave-and-bambi-volume-1). Para desactivarlo, comenta `FLUX_DAVE` en `Project.xml` (o `FLUX_DAVE_SCRIPTS` para dejar solo las canciones).
 - **Charts de otros juegos** con [Moonchart 0.5.1](https://github.com/MaybeMaru/moonchart) (de MaybeMaru, MIT, incluido en `source/flux/vendor/moonchart`; solo en PC): si una canción no tiene chart de Psych, se busca en `data/<canción>/` y `songs/<canción>/` uno de osu!mania (`.osu`, 4 teclas), Quaver (`.qua`, 4 teclas), StepMania (`.sm`/`.ssc`, `dance-single`) o Codename (`charts/<dificultad>.json` y `meta.json`). La canción va en una semana con esas dificultades, y el audio es el que pide el chart o `Inst.ogg` (en `.ogg` o `.wav`; los `.mp3` de osu! hay que pasarlos a `.ogg` por ahora). En el editor de charts, Ctrl+S lo guarda como chart de Psych al lado del original. Detalles en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#charts-de-otros-juegos-moonchart); para desactivarlo, comenta `MOONCHART_ALLOWED` en `Project.xml`.
 
+## Multi-Keys (de 4 a 17 teclas, y hasta 1000; en PC)
+
+Igual que en Flux Engine: cualquier canción se puede jugar con más (o menos) teclas, como en Psych Online. En Freeplay abre **Gameplay Changers** y en **Multi-Keys** elige con izquierda/derecha:
+
+- `Chart`: las teclas que trae el chart (4 en las canciones normales).
+- `4K` a `17K`: convierte la canción a esa cantidad de teclas.
+- `18K` a `1000K`: como en los videos de 1000 teclas. No hay controles para tantas teclas, así que se juega con **botplay** (no guarda puntaje ni completa semanas).
+
+La conversión respeta la dirección de cada flecha, mantiene los jacks y los acordes, no pone notas encima de una sostenida y siempre sale igual para la misma canción.
+
+- **Celular**: los controles táctiles de P-Slice tienen 4 carriles, así que ahí se juega siempre en 4 teclas: la opción no aparece, y los charts de más teclas se convierten a 4.
+- **Controles**: en Opciones > Controles, **Q/E** (con mando, los gatillos) cambia entre 4K, 5K... 17K. "Reset to Default Keys" en esas páginas solo reinicia las de esa cantidad de teclas. Las teclas de cada cantidad están en la tabla del [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#multi-keys-de-4-a-17-teclas-y-hasta-1000). Si una nota usa la R (la tecla de reinicio), en esa canción la R no te mata.
+- **Colores**: izquierda, abajo, arriba y derecha usan tus colores de "Note Colors"; las teclas extra usan amarillo, violeta, rojo oscuro y azul oscuro, y el centro (●) es un círculo blanco (`images/noteSkins/NOTE_circle` y `images/pixelUI/noteSkins/NOTE_circle`; una skin puede traer el suyo como `<skin>-circle.png/.xml`).
+- **Charts de más teclas**: se juegan tal cual con `"keyCount": 7` en el JSON, o con el `mania` de Psych Extra Keys (`mania + 1` teclas) o del mod de Shaggy (0 = 4K, 1 = 6K, 2 = 7K, 3 = 9K, 4 = 5K). Los charts viejos con `mustHitSection` también.
+- Las coberturas de las notas largas de P-Slice se achican con las flechas y quedan centradas. En 4K todo queda igual que en P-Slice.
+- **Scripts**: en Lua está la variable `keyCount`; en HScript, `FluxKeys.current` (con `import flux.keys.FluxKeys;`) y `FluxKeys.chartCount` (las teclas del chart). Ejemplo: [`multikeys.lua`](https://github.com/darnellpsych-funkin/FNF-FluxEngine/blob/main/docs/flux-examples/multikeys.lua) de Flux Engine.
+- Los dos lados juegan con la misma cantidad de teclas, y el editor de charts sigue siendo de 4K. Código: `source/flux/keys/`.
+
 ## Compilar
 
 Igual que P-Slice (ver [Building](#building) más abajo): el setup de `setup/` (`windows.bat` en Windows, `unix.sh` en Mac y Linux) instala las librerías y después `lime test windows`. Flux Slice suma tres librerías para NXScript y RuleScript (`hscript` 2.6.0, `rulescript` 0.2.0 y `nxscript` 0.5.8), que el setup ya instala.
