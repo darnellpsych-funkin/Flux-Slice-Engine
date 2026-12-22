@@ -69,6 +69,10 @@ class GameplayChangersSubstate extends MusicBeatSubstate
 		option.displayFormat = '%vX';
 		optionsArray.push(option);
 
+		// Flux Slice: multi-keys, convierte cualquier canción a 4-1000 teclas ("Chart" = las del chart). En el celular siempre son 4
+		if (flux.keys.FluxKeys.enabled)
+			optionsArray.push(new GameplayOption('Multi-Keys', 'keycount', STRING, 'Chart', flux.keys.FluxKeysData.settingValues()));
+
 		optionsArray.push(new GameplayOption('Instakill on Miss', 'instakill', BOOL, false));
 		optionsArray.push(new GameplayOption('Practice Mode', 'practice', BOOL, false));
 		optionsArray.push(new GameplayOption('Botplay', 'botplay', BOOL, false));

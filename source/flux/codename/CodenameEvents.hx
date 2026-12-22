@@ -55,7 +55,7 @@ class CodenameEvents
 	static function markAltNotes(song:SwagSong, toggles:Array<Dynamic>, lines:Array<Dynamic>):Void
 	{
 		if (toggles == null || toggles.length == 0 || song.notes == null) return;
-		var keys:Int = #if FLUX_SLICE 4 #else flux.keys.FluxKeysData.chartKeys(song) #end; // Flux Slice: todavía 4 teclas (Multi-Keys viene después)
+		var keys:Int = flux.keys.FluxKeysData.chartKeys(song);
 		for (section in song.notes)
 		{
 			if (section == null || section.sectionNotes == null) continue;
