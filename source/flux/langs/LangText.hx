@@ -32,11 +32,10 @@ class LangText
 		return buf.toString();
 	}
 
-	#if sys
 	/** El texto de un archivo (null si no existe). */
 	public static function read(path:String):String
 	{
-		var bytes:Null<haxe.io.Bytes> = flux.FluxFiles.getBytes(path); // Flux Slice: con NativeFileSystem (también los assets del APK)
+		var bytes:Null<haxe.io.Bytes> = flux.FluxFiles.getBytes(path); // (también dentro de un mod en .zip)
 		return bytes != null ? decode(bytes) : null;
 	}
 
@@ -69,5 +68,4 @@ class LangText
 		}
 		return current;
 	}
-	#end
 }

@@ -57,6 +57,8 @@ Flux Slice también trae los otros lenguajes de Flux Engine: los HScript de otro
 | EScript | `.escript` | [EScript](https://github.com/EScript/EScript) de Claudius Jähn |
 | MScript | `.mscript` | [mscript](https://github.com/chrisrink10/mscript) de Chris Rink |
 
+Si falla una función que el juego llama solo (el `onComplete` de un `FlxTween`, un `FlxTimer`, una señal...), el error se avisa en pantalla con el archivo y la línea, y el juego sigue: también en los `.hx` y en los `.hxc` de V-Slice. Los lenguajes de `source/flux/langs` reciben además el número en `onStepHit(step)`, `onBeatHit(beat)` y `onSectionHit(sección)`.
+
 Los globales llevan una `g` al final (`.rhxg`, `.nxg`, `.nxsg`, `.hspg`, `.hxsg`, `.ssg`, `.luaug`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.vscriptg`...). Los `.luauc` y los `.zs` van donde van los `.lua` (también en el editor de charts, para los notetypes, y con `addLuaScript`). Desde Lua: `runRuleScript`, `runNXScript`, `runHScriptImproved`, `runHScriptPlus`, `runSScript`, `runLuau`, `runTScript`, `runTScriptClassic`, `runFScript`, `runEScript` y `runMScript`. Cómo se escribe cada uno está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#tscript-tscript).
 
 ### Lua global (`.luag`)
