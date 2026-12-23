@@ -412,6 +412,9 @@ class FluxScriptHandler
 		#end
 
 		// Variables
+		#if FEATURE_FOXLITE
+		flux.foxlite.Flux3DHooks.apply(script.set); // 3D (make3DScene, make3DModel...)
+		#end
 		script.set('game', FlxG.state);
 		script.set('controls', Controls.instance);
 		script.set('scriptName', script.origin);
@@ -460,7 +463,7 @@ class FluxScriptHandler
 			return LuaUtils.getModSetting(saveTag, modName);
 		});
 		script.set('importClass', function(path:String):Dynamic {
-			var cls:Dynamic = Type.resolveClass(path);
+			var cls:Dynamic = #if FEATURE_FOXLITE flux.foxlite.FluxFoxLite.resolve(path) ?? #end Type.resolveClass(path);
 			if (cls == null) cls = Type.resolveEnum(path);
 			if (cls != null) script.set(path.split('.').pop(), cls);
 			return cls;
