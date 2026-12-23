@@ -1585,6 +1585,7 @@ class FunkinLua {
 		#if TRANSLATIONS_ALLOWED Language.addLuaCallbacks(lua); #end
 		#if HSCRIPT_ALLOWED HScript.implement(this); #end
 		#if FLUX_SCRIPTS_ALLOWED flux.scripting.FluxLuaFunctions.implement(this); #end // Flux Slice: Lua usa FluxScript (runFluxScript, addFluxScript...)
+		#if FEATURE_FOXLITE flux.foxlite.Flux3DHooks.implement(this); #end // Flux Slice: 3D (make3DScene, make3DModel...)
 		#if flxanimate FlxAnimateFunctions.implement(this); #end
 		ReflectionFunctions.implement(this);
 		TextFunctions.implement(this);

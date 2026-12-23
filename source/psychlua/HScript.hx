@@ -158,6 +158,9 @@ class HScript extends Iris
 		set('FlxColor', CustomFlxColor);
 		set('Countdown', backend.BaseStage.Countdown);
 		set('PlayState', PlayState);
+		#if FEATURE_FOXLITE
+		flux.foxlite.Flux3DHooks.apply(function(name:String, value:Dynamic) set(name, value)); // Flux Slice: 3D (make3DScene, make3DModel...)
+		#end
 		set('Paths', Paths);
 		set('StorageUtil', StorageUtil);
 		set('Conductor', Conductor);
@@ -588,6 +591,11 @@ class CustomInterp extends crowplexus.hscript.Interp
 	{
 		super();
 	}
+
+	#if FEATURE_FOXLITE
+	override public function getOrImportClass(name:String):Dynamic
+		return flux.foxlite.FluxFoxLite.resolve(name) ?? super.getOrImportClass(name); // Flux Slice: también los abstract de FoxLite (FoxBlendMode...)
+	#end
 
 	override function resolve(id: String): Dynamic {
 		if (locals.exists(id)) {

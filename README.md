@@ -99,6 +99,40 @@ La conversión respeta la dirección de cada flecha, mantiene los jacks y los ac
 - **Scripts**: en Lua está la variable `keyCount`; en HScript, `FluxKeys.current` (con `import flux.keys.FluxKeys;`) y `FluxKeys.chartCount` (las teclas del chart). Ejemplo: [`multikeys.lua`](https://github.com/darnellpsych-funkin/FNF-FluxEngine/blob/main/docs/flux-examples/multikeys.lua) de Flux Engine.
 - Los dos lados juegan con la misma cantidad de teclas, y el editor de charts sigue siendo de 4K. Código: `source/flux/keys/`.
 
+## 3D (FoxLite)
+
+Flux Slice trae [FoxLite 0.3.0](https://github.com/dwdvIl/foxlite) (el motor 3D para HaxeFlixel de dwdvIl, licencia MIT, incluido en `source/flux/vendor/foxlite`): modelos `.glb`, `.gltf` y `.obj`, animaciones, luces, sombras, cielo y niebla.
+
+En Lua (y con los mismos nombres en los demás lenguajes, donde además devuelven el objeto):
+
+```lua
+function onCreate()
+    make3DScene('escena')                                     -- la escena, con su cámara
+    set3DSky('escena', 'cielo')                               -- images/cielo.png (panorámica), o un color: '87CEEB'
+    make3DPlane('piso', 'escena', 30, 30, 'pasto', 8)         -- images/pasto.png, repetida 8 veces
+    make3DModel('casa', 'escena', 'casa', 0, 0, -4, 1.5)      -- models/casa.glb en x, y, z, con su tamaño
+    make3DModel('zorro', 'escena', 'zorro', -2, 0, 0)
+    play3DAnimation('zorro', 'Run', true)
+    make3DSprite('bf3d', 'escena', 'boyfriend', 2, 1.5, 0, 1) -- BF adentro de la escena, de 2 de alto
+    add3DLight('sol', 'escena', 'sun', 'FFFFFF', 0.8, -50, 30, 0, true) -- con sombras
+    set3DCamera('escena', 0, 2, 7, -8)                        -- x, y, z y los ángulos
+    addLuaSprite('escena', false)                             -- atrás de los personajes
+    setProperty('boyfriend.visible', false)                   -- el 2D: queda el de la escena
+end
+
+function onBeatHit()
+    startTween('giro', 'casa', {angleY = curBeat * 90}, 0.3, {ease = 'quadOut'})
+end
+```
+
+- **Medidas:** las del 3D, no píxeles: `y` es para arriba, y la cámara mira para el lado de las `z` negativas. Los ángulos van en grados.
+- **Funciones:** `make3DScene(nombre, ancho, alto)`, `make3DModel(nombre, escena, archivo, x, y, z, tamaño)`, `make3DCube(nombre, escena, ancho, alto, largo, color o imagen, repetir)`, `make3DPlane(nombre, escena, ancho, largo, color o imagen, repetir, 'y')` (`'y'` es un piso; `'z'` y `'x'`, paredes), `make3DSprite(nombre, escena, sprite, alto, x, y, z, con luz)`, `make3DGroup(nombre, escena, x, y, z)`, `add3DLight(nombre, escena, tipo, color, fuerza, x, y, z, sombra)` (`sun`, `point`, `spot` o `area`; en `sun`, los tres números son sus ángulos), `set3DCamera(escena, x, y, z, ánguloX, ánguloY, ánguloZ, fov)`, `set3DCameraTarget(escena, x, y, z)`, `set3DPosition`, `set3DAngle`, `set3DScale`, `set3DColor`, `set3DTexture(objeto, imagen, repetir)`, `set3DAmbient(escena, color)`, `set3DFog(escena, color, desde, hasta)`, `set3DSky(escena, color o imagen)`, `play3DAnimation(objeto, animación, repetir, velocidad, al revés)`, `stop3DAnimation`, `get3DAnimations` y `remove3DObject`.
+- Cada objeto queda como variable con su nombre: sirven `setProperty('casa.x', 3)`, `doTweenX`, `startTween`, `setProperty('casa.visible', false)`... La cámara de la escena es `escena.view` (`setProperty('escena.view.fov', 80)`), y la escena es un sprite (`alpha`, `cameras`, shaders).
+- Si anda lento, `make3DScene('escena', 640, 360)` dibuja con menos píxeles.
+- **Con las clases de FoxLite** (para todo lo demás): `import foxlite.FoxScene;`, `import foxlite.loaders.FoxGLTFLoader;`... en `.hx`, `.hxs`, `.rhx`, `.flux`, `.luau` y los `.hxc` de V-Slice. En `.ss` y `.nx`, las listas de opciones como `FoxBlendMode` van con `importClass('foxlite.material.FoxBlendMode')`.
+- Los personajes con atlas de Adobe Animate todavía no se pueden poner adentro de la escena.
+- Los cambios que Flux le hace a FoxLite están en `source/flux/vendor/foxlite/README.md`: si algo del 3D falla en Flux, el aviso es para Flux y no para FoxLite. Para desactivarlo, comenta `FEATURE_FOXLITE` en `Project.xml`.
+
 ## Compilar
 
 Igual que P-Slice (ver [Building](#building) más abajo): el setup de `setup/` (`windows.bat` en Windows, `unix.sh` en Mac y Linux) instala las librerías y después `lime test windows`. Flux Slice suma tres librerías para NXScript y RuleScript (`hscript` 2.6.0, `rulescript` 0.2.0 y `nxscript` 0.5.8), que el setup ya instala.
@@ -118,6 +152,7 @@ Si también compilas Flux Engine en la misma PC, corre `haxelib newrepo` en la c
 - [Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine) y [FluxScript](https://github.com/darnellpsych-funkin/FluxScript): darnellpsych-funkin.
 - [RuleScript](https://github.com/Kriptel/RuleScript) de Kriptel (MIT), [NxScript](https://github.com/senioritaelizabeth/NxScript) de senioritaelizabeth (MIT) y [hscript](https://github.com/HaxeFoundation/hscript) de la Haxe Foundation (MIT), como librerías.
 - [hscript-improved](https://github.com/CodenameCrew/hscript-improved) (Codename Crew, sobre hscript de la Haxe Foundation, MIT), [hscript-plus](https://github.com/DleanJeans/hscript-plus) (Dlean Jeans, MIT) [SScript](https://github.com/ThomasDarkson/SScript) (Apache 2.0), [Luau](https://github.com/luau-lang/luau) (Roblox, MIT; también la licencia de Lua) y el transpilador de ZS de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (SuperHero2010, Apache 2.0): sus licencias están en sus carpetas de `source/flux/vendor`.
+- [FoxLite](https://github.com/dwdvIl/foxlite) (el motor 3D) de dwdvIl, con ayuda de Kuru-Bot (MIT), en `source/flux/vendor/foxlite` con su licencia y la lista de lo que cambia Flux.
 - Visual Script está basado en [VisualScriptEngine](https://github.com/kovacsv/VisualScriptEngine) de Viktor Kovacs (su licencia está en `source/flux/visualscript`).
 - Los lenguajes de `source/flux/langs` son de sus autores (TScript de Tobias Glasmachers, el TScript clásico de Kevery, FScript de Magnus Opera, EScript de Claudius Jähn y mscript de Chris Rink); Flux los hizo de cero en Haxe siguiendo su documentación.
 
