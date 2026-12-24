@@ -66,6 +66,7 @@
 	<!-- Flux Slice: Luau, el Lua de Roblox, compilado dentro del juego (source/flux/vendor/luau); solo en PC (C++) -->
 	<define name="LUAU_ALLOWED" if="desktop cpp" /> <!-- .luau -->
 	<define name="LUAU_CLASSIC" if="LUA_ALLOWED LUAU_ALLOWED" /> <!-- .luauc: los scripts de Lua de Psych (getProperty, makeLuaSprite...) corriendo en Luau -->
+	<define name="LUAJ_ALLOWED" if="FLUXSCRIPT_ALLOWED cpp" /> <!-- .luaj, .luajx, .luajxx, .luajg y .luajgx: LuaJ, el addon de Lua de Flux, compilado dentro del juego (source/flux/vendor/luaj) -->
 	<!-- Flux Slice: los lenguajes que vienen en librerías (setup/windows.bat y setup/unix.sh las instalan); solo en PC, como en Flux -->
 	<define name="NXSCRIPT_ALLOWED" if="desktop" /> <!-- .nx y .nxs: NxScript 0.5.8 -->
 	<define name="RULESCRIPT_ALLOWED" if="desktop" /> <!-- .rhx: RuleScript 0.2.0 (con hscript 2.6.0) -->
@@ -186,6 +187,7 @@
 
 	<classpath name="source" />
 	<classpath name="source/flux/vendor/moonchart/src" if="MOONCHART_ALLOWED" /> <!-- Flux Slice: Moonchart (paquete moonchart) -->
+	<classpath name="source/flux/vendor/luaj/src" if="LUAJ_ALLOWED" /> <!-- LuaJ (paquete luaj), de github.com/darnellpsych-funkin/luaj -->
 	<classpath name="source/flux/vendor/zsscript/src" if="FLUX_ZS" /> <!-- Flux Slice: el transpilador de ZS a Lua (paquete zsscript) -->
 	<classpath name="source/flux/vendor/sscript/src" if="SSCRIPT_ALLOWED" /> <!-- Flux Slice: SScript (paquetes hscript.SScript, hscriptBase y tea) -->
 	<classpath name="source/flux/vendor/fluxscript/src" if="FLUXSCRIPT_ALLOWED" /> <!-- FluxScript (paquete fluxscript), de github.com/darnellpsych-funkin/FluxScript -->

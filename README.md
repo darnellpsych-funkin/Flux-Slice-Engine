@@ -36,6 +36,32 @@ on('beatHit', function(beat) {
 });
 ```
 
+## LuaJ
+
+[LuaJ](https://github.com/darnellpsych-funkin/luaj) es el Lua de Flux (viene incluido en `source/flux/vendor/luaj` y se compila con el juego, en PC y en el celular). Un `.lua` de Psych funciona igual con la extensión `.luaj`, y además tiene una sintaxis más corta, esperas y los objetos del juego directo:
+
+```lua
+-- mods/MiMod/data/mi-cancion/luces.luaj
+function onSongStart()
+	hastaBeat(16)                              -- espera sin timers
+	FlxTween.tween(bf, {alpha: 0.5}, 1, {onComplete: t -> bf.alpha = 1})
+	esperar(2)
+	camGame.zoom += 0.1
+end
+
+function onBeatHit()
+	if curBeat % 4 != 0 then return end
+	debugPrint(`Beat {curBeat}, vida {health * 50, 0}%`)
+end
+```
+
+- `.luaj` es el normal, `.luajx` además tiene clases (`class Jefe extends FlxSprite`), `switch` y `try`/`catch`, y `.luajxx` los modcharts y los charts listos para usar.
+- Van donde van los `.lua` (también con `addLuaScript('scripts/algo.luaj')`), en los menús y substates (`states/MainMenuState.luaj`, `states/FreeplayState.luaj`) y como globales: `.luajg` y `.luajgx` en `scripts/`.
+- `require('utiles')` carga `.luajx`, `.luaj`, `.lua`, `.luau`, `.luauc`, `.tss` y los demás lenguajes de Flux.
+- Los errores salen en pantalla con la línea y en español: `la función 'setPropery' no existe (¿quisiste decir 'setProperty'?)`.
+
+Todo el lenguaje está explicado en [su README](https://github.com/darnellpsych-funkin/luaj#readme), con ejemplos.
+
 ## Otros lenguajes
 
 Flux Slice también trae los otros lenguajes de Flux Engine: los HScript de otros engines (incluidos en `source/flux/vendor`), los que Flux hizo de cero en Haxe (en `source/flux/langs`) y dos que vienen en librerías, NXScript y RuleScript (el setup las instala). Van en las mismas carpetas que los `.flux` (canciones, escenarios, personajes, eventos, notetypes, `states/` y los globales) y tienen el preset de los `.hxs` de Flux:
@@ -59,7 +85,7 @@ Flux Slice también trae los otros lenguajes de Flux Engine: los HScript de otro
 
 Si falla una función que el juego llama solo (el `onComplete` de un `FlxTween`, un `FlxTimer`, una señal...), el error se avisa en pantalla con el archivo y la línea, y el juego sigue: también en los `.hx` y en los `.hxc` de V-Slice. Los lenguajes de `source/flux/langs` reciben además el número en `onStepHit(step)`, `onBeatHit(beat)` y `onSectionHit(sección)`.
 
-Los globales llevan una `g` al final (`.rhxg`, `.nxg`, `.nxsg`, `.hspg`, `.hxsg`, `.ssg`, `.luaug`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.vscriptg`...). Los `.luauc` y los `.zs` van donde van los `.lua` (también en el editor de charts, para los notetypes, y con `addLuaScript`). Desde Lua: `runRuleScript`, `runNXScript`, `runHScriptImproved`, `runHScriptPlus`, `runSScript`, `runLuau`, `runTScript`, `runTScriptClassic`, `runFScript`, `runEScript` y `runMScript`. Cómo se escribe cada uno está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#tscript-tscript).
+Los globales llevan una `g` al final (`.rhxg`, `.nxg`, `.nxsg`, `.hspg`, `.hxsg`, `.ssg`, `.luaug`, `.luajg`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.vscriptg`...). Los `.luauc`, los `.luaj` y los `.zs` van donde van los `.lua` (también en el editor de charts, para los notetypes, y con `addLuaScript`). Desde Lua: `runRuleScript`, `runNXScript`, `runHScriptImproved`, `runHScriptPlus`, `runSScript`, `runLuau`, `runLuaJ`, `runLuaJX`, `runTScript`, `runTScriptClassic`, `runFScript`, `runEScript` y `runMScript`. Cómo se escribe cada uno está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#tscript-tscript).
 
 ### Lua global (`.luag`)
 
@@ -151,7 +177,8 @@ Si también compilas Flux Engine en la misma PC, corre `haxelib newrepo` en la c
 
 - [P-Slice Engine](https://github.com/Psych-Slice/P-Slice): mikolka9144 y los que colaboran en P-Slice (licencia Apache 2.0, en `LICENSE`).
 - [Psych Engine](https://github.com/ShadowMario/FNF-PsychEngine): ShadowMario y su equipo.
-- [Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine) y [FluxScript](https://github.com/darnellpsych-funkin/FluxScript): darnellpsych-funkin.
+- [Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine), [FluxScript](https://github.com/darnellpsych-funkin/FluxScript) y [LuaJ](https://github.com/darnellpsych-funkin/luaj): darnellpsych-funkin.
+- [Lua](https://www.lua.org), de Roberto Ierusalimschy, Waldemar Celes y Luiz Henrique de Figueiredo (PUC-Rio, MIT): LuaJ es un fork de Lua 5.5 (en `source/flux/vendor/luaj` con su licencia).
 - [RuleScript](https://github.com/Kriptel/RuleScript) de Kriptel (MIT), [NxScript](https://github.com/senioritaelizabeth/NxScript) de senioritaelizabeth (MIT) y [hscript](https://github.com/HaxeFoundation/hscript) de la Haxe Foundation (MIT), como librerías.
 - [hscript-improved](https://github.com/CodenameCrew/hscript-improved) (Codename Crew, sobre hscript de la Haxe Foundation, MIT), [hscript-plus](https://github.com/DleanJeans/hscript-plus) (Dlean Jeans, MIT) [SScript](https://github.com/ThomasDarkson/SScript) (Apache 2.0), [Luau](https://github.com/luau-lang/luau) (Roblox, MIT; también la licencia de Lua) y el transpilador de ZS de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (SuperHero2010, Apache 2.0): sus licencias están en sus carpetas de `source/flux/vendor`.
 - [FoxLite](https://github.com/dwdvIl/foxlite) (el motor 3D) de dwdvIl, con ayuda de Kuru-Bot (MIT), en `source/flux/vendor/foxlite` con su licencia y la lista de lo que cambia Flux.
