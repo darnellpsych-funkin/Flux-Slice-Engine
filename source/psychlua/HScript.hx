@@ -159,6 +159,12 @@ class HScript extends Iris
 		set('FlxColor', CustomFlxColor);
 		set('Countdown', backend.BaseStage.Countdown);
 		set('PlayState', PlayState);
+		#if MODCHARTS_ALLOWED
+		set('startModchart', flux.modchart.FluxModchart.start); // Flux Slice: el modchart.Manager de la canción (FunkinModchart)
+		#end
+		#if FLUXMODCHART_ALLOWED
+		modcharting.ModchartFuncs.loadHScriptFunctions(this); // Flux Slice: startMod, setModValue, easeModValue... de Modcharting Tools (FluxModChart)
+		#end
 		#if FEATURE_FOXLITE
 		flux.foxlite.Flux3DHooks.apply(function(name:String, value:Dynamic) set(name, value)); // Flux Slice: 3D (make3DScene, make3DModel...)
 		#end

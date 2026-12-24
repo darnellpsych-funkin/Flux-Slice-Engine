@@ -122,6 +122,13 @@ class PlayState extends MusicBeatState
 	/** Flux Slice: escenario de Dave Engine (data/stages/<id>.json + su .hxc), o el que manda los eventos a sus personajes */
 	public var daveStage:flux.dave.FluxDaveStage = null;
 	#end
+	#if FLUXMODCHART_ALLOWED
+	/** Flux Slice: el PlayfieldRenderer de Modcharting Tools (FluxModChart); se crea la primera vez que se usa */
+	public var playfieldRenderer(get, never):modcharting.PlayfieldRenderer;
+
+	function get_playfieldRenderer():modcharting.PlayfieldRenderer
+		return modcharting.PlayfieldRenderer.get();
+	#end
 
 	#if HSCRIPT_ALLOWED
 	public var hscriptArray:Array<HScript> = [];
@@ -1294,6 +1301,7 @@ class PlayState extends MusicBeatState
 				generateStaticArrows(0);
 				generateStaticArrows(1);
 			}
+			#if FLUXMODCHART_ALLOWED fluxmodchart.FluxModChart.onStrumsCreated(this); #end // Flux Slice: modchart.json de Modcharting Tools
 			for (i in 0...playerStrums.length)
 			{
 				setOnScripts('defaultPlayerStrumX' + i, playerStrums.members[i].x);

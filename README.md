@@ -127,6 +127,32 @@ La conversión respeta la dirección de cada flecha, mantiene los jacks y los ac
 - **Scripts**: en Lua está la variable `keyCount`; en HScript, `FluxKeys.current` (con `import flux.keys.FluxKeys;`) y `FluxKeys.chartCount` (las teclas del chart). Ejemplo: [`multikeys.lua`](https://github.com/darnellpsych-funkin/FNF-FluxEngine/blob/main/docs/flux-examples/multikeys.lua) de Flux Engine.
 - Los dos lados juegan con la misma cantidad de teclas, y el editor de charts sigue siendo de 4K. Código: `source/flux/keys/`.
 
+## Modcharts
+
+Los mismos de Flux Engine, incluidos en `source/flux/vendor` (en PC y en el celular):
+
+- **[FunkinModchart 1.2.5](https://github.com/TheoDevelops/FunkinModchart)**: efectos como los de NotITG en las flechas (`drunk`, `tipsy`, `reverse`, `beat`, `stealth`...), que cambian en el beat que quieras y con eases.
+- **[FluxModChart](https://github.com/darnellpsych-funkin/FluxModChart)**: juega los modcharts hechos con [Modcharting Tools](https://github.com/TheZoroForce240/FNF-Modcharting-Tools), el de los mods de Psych 0.6.3 y 0.7, sin cambiar nada del mod: el `modchart.json` de la canción, `customMods/*.hx` y las funciones `startMod`, `set`, `ease`...
+
+```lua
+-- data/mi-cancion/modchart.lua
+function onCreatePost()
+	addModifier('drunk')
+	easeModifier('drunk', 8, 4, 1, 'quadOut', 1) -- en el beat 8, en 4 beats; 1 es el jugador y 0 el oponente
+	easeModifier('drunk', 24, 2, 0, 'quadIn', 1)
+end
+```
+
+En un `.luajxx` se escribe suelto, sin esperar a que estén las flechas:
+
+```lua
+ease {8, 4, 'quadOut', 1, 'drunk'}
+func {24, () -> cameraFlash('hud', 'FFFFFF', 1)}
+reset {24, 2, 'quadIn'}
+```
+
+En los otros lenguajes, `startModchart()` devuelve el `Manager` de FunkinModchart. Todas las funciones están en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#modcharts-funkinmodchart), con ejemplos. Las coberturas de las notas largas de P-Slice siguen a las flechas. Para desactivarlos, comenta `MODCHARTS_ALLOWED` en `Project.xml`.
+
 ## 3D (FoxLite)
 
 Flux Slice trae [FoxLite 0.3.0](https://github.com/dwdvIl/foxlite) (el motor 3D para HaxeFlixel de dwdvIl, licencia MIT, incluido en `source/flux/vendor/foxlite`): modelos `.glb`, `.gltf` y `.obj`, animaciones, luces, sombras, cielo y niebla.
@@ -182,6 +208,7 @@ Si también compilas Flux Engine en la misma PC, corre `haxelib newrepo` en la c
 - [RuleScript](https://github.com/Kriptel/RuleScript) de Kriptel (MIT), [NxScript](https://github.com/senioritaelizabeth/NxScript) de senioritaelizabeth (MIT) y [hscript](https://github.com/HaxeFoundation/hscript) de la Haxe Foundation (MIT), como librerías.
 - [hscript-improved](https://github.com/CodenameCrew/hscript-improved) (Codename Crew, sobre hscript de la Haxe Foundation, MIT), [hscript-plus](https://github.com/DleanJeans/hscript-plus) (Dlean Jeans, MIT) [SScript](https://github.com/ThomasDarkson/SScript) (Apache 2.0), [Luau](https://github.com/luau-lang/luau) (Roblox, MIT; también la licencia de Lua) y el transpilador de ZS de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (SuperHero2010, Apache 2.0): sus licencias están en sus carpetas de `source/flux/vendor`.
 - [FoxLite](https://github.com/dwdvIl/foxlite) (el motor 3D) de dwdvIl, con ayuda de Kuru-Bot (MIT), en `source/flux/vendor/foxlite` con su licencia y la lista de lo que cambia Flux.
+- [FunkinModchart](https://github.com/TheoDevelops/FunkinModchart) de TheoDevelops (Apache 2.0), en `source/flux/vendor/funkinmodchart`, y [FluxModChart](https://github.com/darnellpsych-funkin/FluxModChart), basado en [Modcharting Tools](https://github.com/TheZoroForce240/FNF-Modcharting-Tools) (TheZoroForce240, UncertainProd) y sus forks (EdwhakKB, Vortex2Oblivion y Glowsoony; Apache 2.0), en `source/flux/vendor/fluxmodchart` con sus licencias.
 - Visual Script está basado en [VisualScriptEngine](https://github.com/kovacsv/VisualScriptEngine) de Viktor Kovacs (su licencia está en `source/flux/visualscript`).
 - Los lenguajes de `source/flux/langs` son de sus autores (TScript de Tobias Glasmachers, el TScript clásico de Kevery, FScript de Magnus Opera, EScript de Claudius Jähn y mscript de Chris Rink); Flux los hizo de cero en Haxe siguiendo su documentación.
 

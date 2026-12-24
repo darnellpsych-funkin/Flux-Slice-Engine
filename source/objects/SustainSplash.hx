@@ -29,7 +29,8 @@ class SustainSplash extends FlxSprite
 		if (strumNote != null)
 		{
 			setPosition(strumNote.x, strumNote.y);
-			visible = strumNote.visible;
+			// Flux Slice: con un modchart, FunkinModchart dibuja las flechas y les pone visible = false; en _fmVisible queda si se tienen que ver
+			visible = #if MODCHARTS_ALLOWED strumNote._fmVisible #else strumNote.visible #end;
 			alpha = ClientPrefs.data.holdSplashAlpha - (1 - strumNote.alpha);
 
 			if (animation.curAnim?.name == "hold" && strumNote.animation.curAnim?.name == "static")
