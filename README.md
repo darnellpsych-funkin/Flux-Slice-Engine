@@ -210,10 +210,57 @@ end
 - **Medidas:** las del 3D, no píxeles: `y` es para arriba, y la cámara mira para el lado de las `z` negativas. Los ángulos van en grados.
 - **Funciones:** `make3DScene(nombre, ancho, alto)`, `make3DModel(nombre, escena, archivo, x, y, z, tamaño)`, `make3DCube(nombre, escena, ancho, alto, largo, color o imagen, repetir)`, `make3DPlane(nombre, escena, ancho, largo, color o imagen, repetir, 'y')` (`'y'` es un piso; `'z'` y `'x'`, paredes), `make3DSprite(nombre, escena, sprite, alto, x, y, z, con luz)`, `make3DGroup(nombre, escena, x, y, z)`, `add3DLight(nombre, escena, tipo, color, fuerza, x, y, z, sombra)` (`sun`, `point`, `spot` o `area`; en `sun`, los tres números son sus ángulos), `set3DCamera(escena, x, y, z, ánguloX, ánguloY, ánguloZ, fov)`, `set3DCameraTarget(escena, x, y, z)`, `set3DPosition`, `set3DAngle`, `set3DScale`, `set3DColor`, `set3DTexture(objeto, imagen, repetir)`, `set3DAmbient(escena, color)`, `set3DFog(escena, color, desde, hasta)`, `set3DSky(escena, color o imagen)`, `play3DAnimation(objeto, animación, repetir, velocidad, al revés)`, `stop3DAnimation`, `get3DAnimations` y `remove3DObject`.
 - Cada objeto queda como variable con su nombre: sirven `setProperty('casa.x', 3)`, `doTweenX`, `startTween`, `setProperty('casa.visible', false)`... La cámara de la escena es `escena.view` (`setProperty('escena.view.fov', 80)`), y la escena es un sprite (`alpha`, `cameras`, shaders).
+- `add3DScene(escena, adelante)` agrega la escena al juego igual que `addLuaSprite`, y también sirve en los menús. Puede haber varias.
 - Si anda lento, `make3DScene('escena', 640, 360)` dibuja con menos píxeles.
 - **Con las clases de FoxLite** (para todo lo demás): `import foxlite.FoxScene;`, `import foxlite.loaders.FoxGLTFLoader;`... en `.hx`, `.hxs`, `.rhx`, `.flux`, `.luau` y los `.hxc` de V-Slice. En `.ss` y `.nx`, las listas de opciones como `FoxBlendMode` van con `importClass('foxlite.material.FoxBlendMode')`.
 - Los personajes con atlas de Adobe Animate todavía no se pueden poner adentro de la escena.
-- Los cambios que Flux le hace a FoxLite están en `source/flux/vendor/foxlite/README.md`: si algo del 3D falla en Flux, el aviso es para Flux y no para FoxLite. Para desactivarlo, comenta `FEATURE_FOXLITE` en `Project.xml`.
+
+**Formas**: `make3DShape(nombre, escena, forma, ancho, alto, color o imagen, repetir, lados)`, con `'sphere'`, `'cylinder'`, `'cone'`, `'torus'` o `'capsule'`.
+
+**Física**: gravedad, un piso, y cajas y pelotas que chocan y rebotan. Es propia de Flux y anda también en el celular.
+
+```lua
+add3DPhysics('escena', 9.8, 0)                    -- cuánto cae todo, y la altura del piso (false: sin piso)
+make3DShape('pelota', 'escena', 'sphere', 1, 1, 'FF3030')
+set3DPosition('pelota', 0, 5, 0)
+add3DBody('pelota', 1, 0.7)                       -- cuánto pesa y cuánto rebota
+add3DBody('pared', 0)                             -- con 0 queda fija: los demás chocan con ella
+push3D('pelota', 2, 5, 0)                         -- un golpe; set3DVelocity cambia la velocidad
+
+function on3DHit(a, b, fuerza)                    -- algo chocó ('floor' es el piso)
+    if a == 'pelota' and is3DGrounded('pelota') then playSound('golpe') end
+end
+```
+
+**Sin escena**: `tilt3D('giro', 'boyfriend', ánguloX, ánguloY, z)` gira en 3D, con perspectiva, a un personaje, un texto o cualquier sprite. Queda como variable: `startTween('t', 'giro', {angleY = 360}, 2, {})`. También tiene `shade` (cuánto se oscurece al girar), `distance` (con menos, la perspectiva se nota más), `pivotX` y `pivotY`. Lo más corto es `set3DAngle('boyfriend', 0, 40)`.
+
+**Pisos, techos y paredes que se deforman con la cámara** ([parallaxLT](https://github.com/GO-Miles/parallaxLT)):
+
+```lua
+makeParallaxSprite('suelo', 'tablas', -200, 640)                          -- images/tablas.png
+setParallax('suelo', 0, 0, 0.95, 0.95, 1.3, 1.1, 'horizontal')            -- el centro, y el scrollFactor de atrás y de adelante
+addLuaSprite('suelo', false)
+```
+
+**En LuaJ**, todo eso se escribe con objetos:
+
+```lua
+local mundo = escena3D {fondo = '182848', camara = {0, 3, 9, mira = {0, 1, 0}}}
+mundo:piso {ancho = 30, largo = 30, imagen = 'pasto', repetir = 8}
+local pelota = mundo:pelota {0, 6, 0, color = '30FF60', masa = 1, rebote = 0.8}
+pelota:empujar(0, 5, 0)
+```
+
+Está explicado en [el README de LuaJ](https://github.com/darnellpsych-funkin/luaj#3d). Ejemplo: [`mundo3d.luaj`](https://github.com/darnellpsych-funkin/FNF-FluxEngine/blob/main/docs/flux-examples/mundo3d.luaj).
+
+**El 3D de Codename Engine y T-Bar Engine** (Flx3D, con las clases de Away3D) anda encima de FoxLite, también en el celular: `import flx3d.Flx3DView;`, `import away3d.entities.Mesh;`... en `.hx`, `.hxs`, `.rhx`, `.flux`, `.luau` y `.luaj`.
+
+- Están `Flx3DView` (con `addModel`), `FlxView3D`, `Flx3DCamera`, `Flx3DUtil`, `ObjectContainer3D`, `Mesh`, `Sprite3D`, `SkyBox`, las formas (`CubeGeometry`, `PlaneGeometry`, `SphereGeometry`, `CylinderGeometry`, `ConeGeometry`, `TorusGeometry`, `CapsuleGeometry`), `ColorMaterial`, `TextureMaterial`, `DirectionalLight`, `PointLight`, `StaticLightPicker`, `Camera3D`, `PerspectiveLens`, `OrthographicLens`, `Loader3D` y `Cast`, con los mismos nombres, medidas y valores.
+- Los modelos pueden ser `.obj`, `.glb` y `.gltf` (los `.glb` tienen además `mesh.play('Animación')`). Los `.dae`, `.awd`, `.md2` y `.md5` hay que pasarlos antes con Blender.
+- No están las sombras de Away3D, los efectos de los materiales (`addMethod`), los `Segment` ni los animadores. Si un script usa algo que falta, sale en la pantalla.
+- Ejemplo: [`flx3d.hx`](https://github.com/darnellpsych-funkin/FNF-FluxEngine/blob/main/docs/flux-examples/flx3d.hx).
+
+Los cambios que Flux le hace a FoxLite están en `source/flux/vendor/foxlite/README.md`: si algo del 3D falla en Flux, el aviso es para Flux y no para FoxLite. Para desactivarlo, comenta `FEATURE_FOXLITE` en `Project.xml`.
 
 ## Compilar
 
@@ -236,6 +283,9 @@ Si también compilas Flux Engine en la misma PC, corre `haxelib newrepo` en la c
 - [RuleScript](https://github.com/Kriptel/RuleScript) de Kriptel (MIT), [NxScript](https://github.com/senioritaelizabeth/NxScript) de senioritaelizabeth (MIT) y [hscript](https://github.com/HaxeFoundation/hscript) de la Haxe Foundation (MIT), como librerías.
 - [hscript-improved](https://github.com/CodenameCrew/hscript-improved) (Codename Crew, sobre hscript de la Haxe Foundation, MIT), [hscript-plus](https://github.com/DleanJeans/hscript-plus) (Dlean Jeans, MIT) [SScript](https://github.com/ThomasDarkson/SScript) (Apache 2.0), [Luau](https://github.com/luau-lang/luau) (Roblox, MIT; también la licencia de Lua) y el transpilador de ZS de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (SuperHero2010, Apache 2.0): sus licencias están en sus carpetas de `source/flux/vendor`.
 - [FoxLite](https://github.com/dwdvIl/foxlite) (el motor 3D) de dwdvIl, con ayuda de Kuru-Bot (MIT), en `source/flux/vendor/foxlite` con su licencia y la lista de lo que cambia Flux.
+- [parallaxLT](https://github.com/GO-Miles/parallaxLT) (los pisos y paredes de `makeParallaxSprite`) de It'z Miles (Apache 2.0), en `source/flux/vendor/parallaxlt` con su licencia.
+- [flixel-perspective](https://github.com/Blossomical/flixel-perspective) de Blossomical y [FlxPerspective](https://github.com/TheZoroForce240/FlxPerspective) de TheZoroForce240 (MIT): de ahí sale la idea de `tilt3D`. La de ponerle física a FoxLite es de [FoxPhysX](https://github.com/ZSolarDev/FoxPhysX), de ZSolarDev (MIT).
+- [Flx3D](https://github.com/lunarcleint/3D-HaxeFlixel) de lunarcleint y Ne_Eo (MIT), y [Away3D](https://github.com/openfl/away3d) (Apache 2.0): Flux tiene sus clases más usadas hechas de nuevo encima de FoxLite, con sus mismos nombres y medidas (`source/flux/foxlite/away/`).
 - [FunkinModchart](https://github.com/TheoDevelops/FunkinModchart) de TheoDevelops (Apache 2.0), en `source/flux/vendor/funkinmodchart`, y [FluxModChart](https://github.com/darnellpsych-funkin/FluxModChart), basado en [Modcharting Tools](https://github.com/TheZoroForce240/FNF-Modcharting-Tools) (TheZoroForce240, UncertainProd) y sus forks (EdwhakKB, Vortex2Oblivion y Glowsoony; Apache 2.0), en `source/flux/vendor/fluxmodchart` con sus licencias.
 - Visual Script está basado en [VisualScriptEngine](https://github.com/kovacsv/VisualScriptEngine) de Viktor Kovacs (su licencia está en `source/flux/visualscript`).
 - Los lenguajes de `source/flux/langs` son de sus autores (TScript de Tobias Glasmachers, el TScript clásico de Kevery, FScript de Magnus Opera, EScript de Claudius Jähn, mscript de Chris Rink y GDScript de Juan Linietsky, Ariel Manzur y los colaboradores de [Godot Engine](https://godotengine.org), MIT); Flux los hizo de cero en Haxe siguiendo su documentación. No hay código de Godot, y Flux no es parte de Godot.
