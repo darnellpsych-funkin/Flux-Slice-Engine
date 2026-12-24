@@ -62,6 +62,33 @@ end
 
 Todo el lenguaje está explicado en [su README](https://github.com/darnellpsych-funkin/luaj#readme), con ejemplos.
 
+## GDScript
+
+Los `.gd` son scripts en GDScript, el lenguaje de [Godot Engine](https://godotengine.org), con un intérprete propio hecho en Haxe que sigue Godot 4 (`source/flux/langs/gdscript`; funciona en PC y en el celular). No corre juegos ni escenas de Godot (`.tscn`): son scripts para FNF, con los objetos del juego y las funciones de Psych directo.
+
+```gdscript
+# mods/MiMod/data/mi-cancion/cartel.gd
+extends Node
+
+@onready var cartel := Label.new()
+
+func _ready():
+	cartel.text = "¡Hola!"
+	cartel.position = Vector2(400, 200)
+	add_child(cartel)
+	await until_beat(16)
+	create_tween().tween_property(cartel, "position:y", 500, 1.0)
+
+func _on_beat_hit(beat):
+	boyfriend.scale = Vector2(1.1, 1.1) if beat % 2 == 0 else Vector2.ONE
+```
+
+- `_ready()`, `_process(delta)`, `_input(event)` y los eventos del juego (`_on_beat_hit`, `good_note_hit`...), que también son señales: `beat_hit.connect(...)`, `await song_start`.
+- Nodos hechos con los de Flixel: `Sprite2D`, `AnimatedSprite2D`, `Label`, `ColorRect`, `Node2D`, `CanvasLayer`, `Timer`, `AudioStreamPlayer`, y `create_tween()`. `position`, `modulate`, `flip_h`, `add_child`... funcionan en cualquier objeto del juego.
+- Un archivo con `class_name` es una clase para los otros `.gd` del mod. También van en los menús (`states/FreeplayState.gd`) y como globales (`scripts/reloj.gdg`).
+
+Todo está explicado en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#gdscript-gd), con ejemplos.
+
 ## Otros lenguajes
 
 Flux Slice también trae los otros lenguajes de Flux Engine: los HScript de otros engines (incluidos en `source/flux/vendor`), los que Flux hizo de cero en Haxe (en `source/flux/langs`) y dos que vienen en librerías, NXScript y RuleScript (el setup las instala). Van en las mismas carpetas que los `.flux` (canciones, escenarios, personajes, eventos, notetypes, `states/` y los globales) y tienen el preset de los `.hxs` de Flux:
@@ -82,10 +109,11 @@ Flux Slice también trae los otros lenguajes de Flux Engine: los HScript de otro
 | FScript | `.fss` | [FScript](https://github.com/FScriptLang/FScript) de Magnus Opera, tipo F#/ML |
 | EScript | `.escript` | [EScript](https://github.com/EScript/EScript) de Claudius Jähn |
 | MScript | `.mscript` | [mscript](https://github.com/chrisrink10/mscript) de Chris Rink |
+| GDScript | `.gd` | El lenguaje de [Godot Engine](https://godotengine.org), hecho en Haxe: señales, `await` y nodos (ver la sección de abajo) |
 
 Si falla una función que el juego llama solo (el `onComplete` de un `FlxTween`, un `FlxTimer`, una señal...), el error se avisa en pantalla con el archivo y la línea, y el juego sigue: también en los `.hx` y en los `.hxc` de V-Slice. Los lenguajes de `source/flux/langs` reciben además el número en `onStepHit(step)`, `onBeatHit(beat)` y `onSectionHit(sección)`.
 
-Los globales llevan una `g` al final (`.rhxg`, `.nxg`, `.nxsg`, `.hspg`, `.hxsg`, `.ssg`, `.luaug`, `.luajg`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.vscriptg`...). Los `.luauc`, los `.luaj` y los `.zs` van donde van los `.lua` (también en el editor de charts, para los notetypes, y con `addLuaScript`). Desde Lua: `runRuleScript`, `runNXScript`, `runHScriptImproved`, `runHScriptPlus`, `runSScript`, `runLuau`, `runLuaJ`, `runLuaJX`, `runTScript`, `runTScriptClassic`, `runFScript`, `runEScript` y `runMScript`. Cómo se escribe cada uno está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#tscript-tscript).
+Los globales llevan una `g` al final (`.rhxg`, `.nxg`, `.nxsg`, `.hspg`, `.hxsg`, `.ssg`, `.luaug`, `.luajg`, `.tscriptg`, `.tssg`, `.fssg`, `.escriptg`, `.mscriptg`, `.gdg`, `.vscriptg`...). Los `.luauc`, los `.luaj` y los `.zs` van donde van los `.lua` (también en el editor de charts, para los notetypes, y con `addLuaScript`). Desde Lua: `runRuleScript`, `runNXScript`, `runHScriptImproved`, `runHScriptPlus`, `runSScript`, `runLuau`, `runLuaJ`, `runLuaJX`, `runTScript`, `runTScriptClassic`, `runFScript`, `runEScript`, `runMScript` y `runGDScript`. Cómo se escribe cada uno está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#tscript-tscript).
 
 ### Lua global (`.luag`)
 
@@ -210,7 +238,7 @@ Si también compilas Flux Engine en la misma PC, corre `haxelib newrepo` en la c
 - [FoxLite](https://github.com/dwdvIl/foxlite) (el motor 3D) de dwdvIl, con ayuda de Kuru-Bot (MIT), en `source/flux/vendor/foxlite` con su licencia y la lista de lo que cambia Flux.
 - [FunkinModchart](https://github.com/TheoDevelops/FunkinModchart) de TheoDevelops (Apache 2.0), en `source/flux/vendor/funkinmodchart`, y [FluxModChart](https://github.com/darnellpsych-funkin/FluxModChart), basado en [Modcharting Tools](https://github.com/TheZoroForce240/FNF-Modcharting-Tools) (TheZoroForce240, UncertainProd) y sus forks (EdwhakKB, Vortex2Oblivion y Glowsoony; Apache 2.0), en `source/flux/vendor/fluxmodchart` con sus licencias.
 - Visual Script está basado en [VisualScriptEngine](https://github.com/kovacsv/VisualScriptEngine) de Viktor Kovacs (su licencia está en `source/flux/visualscript`).
-- Los lenguajes de `source/flux/langs` son de sus autores (TScript de Tobias Glasmachers, el TScript clásico de Kevery, FScript de Magnus Opera, EScript de Claudius Jähn y mscript de Chris Rink); Flux los hizo de cero en Haxe siguiendo su documentación.
+- Los lenguajes de `source/flux/langs` son de sus autores (TScript de Tobias Glasmachers, el TScript clásico de Kevery, FScript de Magnus Opera, EScript de Claudius Jähn, mscript de Chris Rink y GDScript de Juan Linietsky, Ariel Manzur y los colaboradores de [Godot Engine](https://godotengine.org), MIT); Flux los hizo de cero en Haxe siguiendo su documentación. No hay código de Godot, y Flux no es parte de Godot.
 
 ---
 

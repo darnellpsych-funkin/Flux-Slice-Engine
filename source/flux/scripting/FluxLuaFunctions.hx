@@ -141,6 +141,11 @@ class FluxLuaFunctions
 			return runCode(funk, '.mscript', code, funcToRun, funcArgs);
 		});
 		#end
+		#if GDSCRIPT_ALLOWED
+		funk.addLocalCallback("runGDScript", function(code:String, ?funcToRun:String = null, ?funcArgs:Array<Dynamic> = null) {
+			return runCode(funk, '.gd', code, funcToRun, funcArgs);
+		});
+		#end
 		funk.addLocalCallback("runFluxFunction", function(language:String, funcToRun:String, ?funcArgs:Array<Dynamic> = null) {
 			var ext:String = extensionOf(language);
 			var script:FluxScript = ext != null ? codeScripts.get(keyOf(funk, ext)) : null;
@@ -293,6 +298,7 @@ class FluxLuaFunctions
 			case 'fscript' | 'fss': '.fss';
 			case 'escript' | 'es': '.escript';
 			case 'mscript' | 'ms': '.mscript';
+			case 'gdscript' | 'gd' | 'godot' | 'godotscript': '.gd';
 			default: null;
 		}
 	}
@@ -316,6 +322,7 @@ class FluxLuaFunctions
 			case '.fss': 'FScript';
 			case '.escript': 'EScript';
 			case '.mscript': 'MScript';
+			case '.gd': 'GDScript';
 			default: '?';
 		}
 	}

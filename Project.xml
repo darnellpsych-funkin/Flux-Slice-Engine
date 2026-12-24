@@ -59,6 +59,7 @@
 	<define name="FSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .fss: FScript, el lenguaje tipo F# de Magnus Opera -->
 	<define name="ESCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .escript: EScript de Claudius Jähn -->
 	<define name="MSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .mscript: mscript de Chris Rink -->
+	<define name="GDSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .gd: GDScript, el lenguaje de Godot Engine (source/flux/langs/gdscript) -->
 	<!-- Flux Slice: los HScript de otros engines, incluidos en source/flux/vendor (sin haxelib) -->
 	<define name="HSCRIPT_IMPROVED_ALLOWED" if="desktop || mobile" /> <!-- .hxs: hscript-improved de Codename Engine (source/flux/vendor/hsimproved) -->
 	<define name="HSCRIPT_PLUS_ALLOWED" if="desktop || mobile" /> <!-- .hsp: hscript-plus (source/flux/vendor/hsplus) -->
@@ -71,7 +72,7 @@
 	<define name="NXSCRIPT_ALLOWED" if="desktop" /> <!-- .nx y .nxs: NxScript 0.5.8 -->
 	<define name="RULESCRIPT_ALLOWED" if="desktop" /> <!-- .rhx: RuleScript 0.2.0 (con hscript 2.6.0) -->
 	<define name="VISUALSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- Flux Slice: .vscript, nodos basados en VisualScriptEngine (source/flux/visualscript); el editor está en el menú de editores (en PC) -->
-	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || HSCRIPT_PLUS_ALLOWED || SSCRIPT_ALLOWED || LUAU_ALLOWED || VISUALSCRIPT_ALLOWED || NXSCRIPT_ALLOWED || RULESCRIPT_ALLOWED" />
+	<define name="FLUX_SCRIPTS_ALLOWED" if="FLUXSCRIPT_ALLOWED || TSCRIPT_ALLOWED || FSCRIPT_ALLOWED || ESCRIPT_ALLOWED || MSCRIPT_ALLOWED || GDSCRIPT_ALLOWED || HSCRIPT_IMPROVED_ALLOWED || HSCRIPT_PLUS_ALLOWED || SSCRIPT_ALLOWED || LUAU_ALLOWED || VISUALSCRIPT_ALLOWED || NXSCRIPT_ALLOWED || RULESCRIPT_ALLOWED" />
 	<define name="LUA_GLOBAL_ALLOWED" if="LUA_ALLOWED FLUX_SCRIPTS_ALLOWED" /> <!-- Flux Slice: .luag, Lua que corre en todos los menús y canciones -->
 	<define name="FLUX_VSLICE" if="MODS_ALLOWED" />
 	<define name="FLUX_VSLICE_SCRIPTS" if="FLUX_VSLICE RULESCRIPT_ALLOWED" />
