@@ -51,6 +51,14 @@ class FluxLuaJHooks
 	public static function colorOf(value:Dynamic):Int
 		return Std.isOfType(value, String) ? CoolUtil.colorFromString(value) : value;
 
+	/** `game` en los scripts. */
+	public static function gameObject():Dynamic
+		return FlxG.state;
+
+	/** Una función de Lua de Psych para los scripts que no son de una canción (acá las pone fillHelper). */
+	public static function findFunction(name:String):Dynamic
+		return null;
+
 	/** Un objeto de los que se guardan por su nombre (`makeLuaSprite('fondo')`, `setVar`). */
 	public static function findObject(name:String):Dynamic
 		return MusicBeatState.getVariables().get(name);

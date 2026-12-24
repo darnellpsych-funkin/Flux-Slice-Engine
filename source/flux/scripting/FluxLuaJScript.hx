@@ -67,5 +67,11 @@ private class FluxLuaJStandalone extends FluxLuaJ
 
 	override function gameObject():Dynamic
 		return owner != null ? owner : super.gameObject();
+
+	override function findFunction(name:String):Dynamic
+	{
+		var found:Dynamic = FluxLuaJHooks.findFunction(name);
+		return found != null ? tableFunction(found) : null; // como en Psych: devuelve tablas
+	}
 }
 #end
