@@ -137,6 +137,16 @@ Lo que Flux Engine hace para jugar mods de otros engines también va llegando a 
 - **Mods de [Dave Engine](https://github.com/T5mpler/VsDnB-Volume1)** (VS Dave and Bambi Volume 1, Polymod): se copia la carpeta del mod a `mods/`; los mods de fans también necesitan VsDnB Volume 1 como mod (`assets/preload/` en `mods/VsDnB/`, `assets/shared/` en `mods/VsDnB/shared/` y `assets/songs/` en `mods/VsDnB/songs/`). Canciones (`data/songs/<id>/<id>-metadata.json` y `-chart.json`, y cada `-chart-<variación>.json` como una dificultad más) en una semana "<mod> (Dave Engine)" del Freeplay, los íconos de `images/iconGrid/`, y en PC (con RuleScript) sus personajes (`data/characters/<id>.json` + `scripts/characters/<id>.hxc`), escenarios (`data/stages/<id>.json` + `scripts/stages/<id>.hxc`), módulos (`scripts/modules/`, `SongModule` y `Module`), textos (`locale/`) y lo del PlayState de Dave para los scripts (`switchDad`, `camGameZoom`, `ghostTapping`...). Detalles y lo que todavía no está en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#mods-de-dave-engine-vs-dave-and-bambi-volume-1). Para desactivarlo, comenta `FLUX_DAVE` en `Project.xml` (o `FLUX_DAVE_SCRIPTS` para dejar solo las canciones).
 - **Charts de otros juegos** con [Moonchart 0.5.1](https://github.com/MaybeMaru/moonchart) (de MaybeMaru, MIT, incluido en `source/flux/vendor/moonchart`; solo en PC): si una canción no tiene chart de Psych, se busca en `data/<canción>/` y `songs/<canción>/` uno de osu!mania (`.osu`, 4 teclas), Quaver (`.qua`, 4 teclas), StepMania (`.sm`/`.ssc`, `dance-single`) o Codename (`charts/<dificultad>.json` y `meta.json`). La canción va en una semana con esas dificultades, y el audio es el que pide el chart o `Inst.ogg` (en `.ogg` o `.wav`; los `.mp3` de osu! hay que pasarlos a `.ogg` por ahora). En el editor de charts, Ctrl+S lo guarda como chart de Psych al lado del original. Detalles en el [README de Flux Engine](https://github.com/darnellpsych-funkin/FNF-FluxEngine#charts-de-otros-juegos-moonchart); para desactivarlo, comenta `MOONCHART_ALLOWED` en `Project.xml`.
 
+## Texturas `.astc`
+
+Los mods hechos para celular traen a veces sus imágenes como `.astc` (comprimidas para la placa de video) en vez de `.png`, con el mismo nombre: `BOYFRIEND.astc` para `BOYFRIEND.png`.
+
+- **En el celular** se cargan como en P-Slice: si está el `.astc`, se usa ese.
+- **En la PC también sirven, y también ahorran memoria.** Las placas de video de PC no leen ASTC, así que Flux Slice los pasa a DXT mientras carga (en varios hilos: una imagen de 3540x3888 tarda unos 0,2 segundos con dos). En la memoria ocupan 4 veces menos que un `.png` (8 si no tienen transparencia). Si están los dos, se usa el `.png`.
+- Los íconos, las notas y todo lo que Psych busca por el `.png` se encuentran aunque el mod solo traiga el `.astc`, en la PC y en el celular.
+- Los scripts no les pueden leer los puntos (`getPixelColor`). En la PC, con `Paths.image(imagen, null, false)` el `.astc` se decodifica como un `.png`, con sus puntos.
+- Para compilar sin esto, comenta `ATSC_SUPPORT` en `Project.xml`. Código: `source/flux/graphics/FluxDXT.hx`, `source/flux/vendor/texture2ddecoder/` y `stb_dxt/`.
+
 ## Multi-Keys (de 4 a 17 teclas, y hasta 1000; en PC)
 
 Igual que en Flux Engine: cualquier canción se puede jugar con más (o menos) teclas, como en Psych Online. En Freeplay abre **Gameplay Changers** y en **Multi-Keys** elige con izquierda/derecha:
@@ -270,7 +280,7 @@ Si también compilas Flux Engine en la misma PC, corre `haxelib newrepo` en la c
 
 ## Cambios respecto de P-Slice
 
-- El nombre de la app es Flux Slice Engine (el paquete de Android sigue siendo el de P-Slice).
+- El nombre de la app es Flux Slice Engine, con su propio paquete de Android (`com.darnellpsychfunkin.fluxslice`): se puede tener instalado junto con P-Slice.
 - No busca actualizaciones de P-Slice (avisaría de versiones de P-Slice, no de Flux Slice).
 - En el celular no manda los errores al Firebase de P-Slice.
 
@@ -283,6 +293,7 @@ Si también compilas Flux Engine en la misma PC, corre `haxelib newrepo` en la c
 - [RuleScript](https://github.com/Kriptel/RuleScript) de Kriptel (MIT), [NxScript](https://github.com/senioritaelizabeth/NxScript) de senioritaelizabeth (MIT) y [hscript](https://github.com/HaxeFoundation/hscript) de la Haxe Foundation (MIT), como librerías.
 - [hscript-improved](https://github.com/CodenameCrew/hscript-improved) (Codename Crew, sobre hscript de la Haxe Foundation, MIT), [hscript-plus](https://github.com/DleanJeans/hscript-plus) (Dlean Jeans, MIT) [SScript](https://github.com/ThomasDarkson/SScript) (Apache 2.0), [Luau](https://github.com/luau-lang/luau) (Roblox, MIT; también la licencia de Lua) y el transpilador de ZS de [ZS Engine](https://github.com/SuperHero2010/FNF-ZSEngine) (SuperHero2010, Apache 2.0): sus licencias están en sus carpetas de `source/flux/vendor`.
 - [FoxLite](https://github.com/dwdvIl/foxlite) (el motor 3D) de dwdvIl, con ayuda de Kuru-Bot (MIT), en `source/flux/vendor/foxlite` con su licencia y la lista de lo que cambia Flux.
+- [texture2ddecoder](https://github.com/K0lb3/texture2ddecoder) de K0lb3 (MIT; con código de [Ishotihadus](https://github.com/Ishotihadus/mikunyan), [Perfare](https://github.com/Perfare/AssetStudio) y [Maratyszcza](https://github.com/Maratyszcza/FP16)) y [stb_dxt](https://github.com/nothings/stb) de Fabian Giesen y Sean Barrett (dominio público o MIT): con los dos, los `.astc` pasan a DXT en la PC (en `source/flux/vendor/texture2ddecoder` y `stb_dxt`).
 - [parallaxLT](https://github.com/GO-Miles/parallaxLT) (los pisos y paredes de `makeParallaxSprite`) de It'z Miles (Apache 2.0), en `source/flux/vendor/parallaxlt` con su licencia.
 - [flixel-perspective](https://github.com/Blossomical/flixel-perspective) de Blossomical y [FlxPerspective](https://github.com/TheZoroForce240/FlxPerspective) de TheZoroForce240 (MIT): de ahí sale la idea de `tilt3D`. La de ponerle física a FoxLite es de [FoxPhysX](https://github.com/ZSolarDev/FoxPhysX), de ZSolarDev (MIT).
 - [Flx3D](https://github.com/lunarcleint/3D-HaxeFlixel) de lunarcleint y Ne_Eo (MIT), y [Away3D](https://github.com/openfl/away3d) (Apache 2.0): Flux tiene sus clases más usadas hechas de nuevo encima de FoxLite, con sus mismos nombres y medidas (`source/flux/foxlite/away/`).

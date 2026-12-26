@@ -903,7 +903,13 @@ class LoadingState extends MusicBeatState
 				var file:String = Paths.getPath(requestKey, IMAGE);
 
 				#if ATSC_SUPPORT
-				if (Paths.fileExists(baseReqKey + '.astc', IMAGE))
+				if (flux.graphics.FluxDXT.available()) // Flux Slice: en una PC, si no está el .png, su .astc pasa a DXT acá
+				{
+					var astc:String = Paths.getPath(baseReqKey + '.astc', IMAGE);
+					if (!NativeFileSystem.exists(file) && NativeFileSystem.exists(astc))
+						file = astc;
+				}
+				else if (Paths.fileExists(baseReqKey + '.astc', IMAGE))
 					return null;
 				#end
 

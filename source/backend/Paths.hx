@@ -180,7 +180,14 @@ class Paths
 			#end
 		}
 		#end
-		return (NativeFileSystem.exists(getPath(key, type, parentFolder, false)));
+		if (NativeFileSystem.exists(getPath(key, type, parentFolder, false)))
+			return true;
+		#if ATSC_SUPPORT
+		// Flux Slice: un .png puede estar como .astc (los íconos, las notas... de los mods de celular)
+		if (type == IMAGE && key.endsWith('.png') && flux.graphics.FluxDXT.readsAstc())
+			return fileExists(key.substr(0, key.length - 4) + '.astc', type, ignoreMods, parentFolder);
+		#end
+		return false;
 	}
 
 	static public function getAtlas(key:String, ?parentFolder:String = null, ?allowGPU:Bool = true):FlxAtlasFrames

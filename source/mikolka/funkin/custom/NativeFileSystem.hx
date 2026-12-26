@@ -51,7 +51,8 @@ class NativeFileSystem
 	}
 
 	// Loads a given bitmap. Returns null if it doesn't exist
-	public static function getBitmap(path:String):Null<BitmapData>
+	// Flux Slice: con `pixels`, un .astc en una PC se decodifica, para poder leerle los puntos
+	public static function getBitmap(path:String, pixels:Bool = false):Null<BitmapData>
 	{
 		var isModded = path.startsWith("mods");
 
@@ -73,6 +74,8 @@ class NativeFileSystem
 		{
 			#if ATSC_SUPPORT
 			if(sys_path.endsWith(".astc")){
+				if (flux.graphics.FluxDXT.available()) // Flux Slice: en una PC pasa a DXT
+					return flux.graphics.FluxDXT.fromAstc(File.getBytes(sys_path), pixels);
 				var texture = openfl.Lib.current.stage.context3D.createASTCTexture(File.getBytes(sys_path));
 				return BitmapData.fromTexture(texture,true);
 			}
