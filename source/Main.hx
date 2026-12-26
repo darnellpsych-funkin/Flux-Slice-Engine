@@ -141,6 +141,7 @@ class Main extends Sprite
 	{
 
 		trace(backend.Native.buildSystemInfo());
+		flux.graphics.FluxDXT.readsAstc(); // Flux Slice: si la placa de video lee los .astc, tal cual o pasados a DXT
 		#if HXCPP_TRACY
 		trace("Starting tracy");
 		cpp.vm.tracy.TracyProfiler.messageAppInfo(backend.Native.buildSystemInfo());
