@@ -5,20 +5,22 @@
 	xsi:schemaLocation="http://lime.openfl.org/project/1.0.4 http://lime.openfl.org/xsd/project-1.0.4.xsd">
 	<!-- _________________________ Application Settings _________________________ -->
 
-	<!-- Flux Slice: el nombre de la app (lo demás, como el paquete de Android, sigue siendo el de P-Slice) -->
+	<!-- Flux Slice: el nombre de la app -->
 	<app unless="PROFILE_BUILD || mobile" title="Friday Night Funkin': Flux Slice Engine"
 		file="FluxSliceEngine" packageName="com.mikolka9144.pslice" package="com.mikolka9144.pslice"
 		main="Main" version="3.4.2" company="mikolka9144" />
 	<app if="PROFILE_BUILD" title="Flux Slice Engine Profiling build" file="FluxSliceEngine"
 		packageName="com.mikolka9144.testPslice" package="com.mikolka9144.testPslice" main="Main"
 		version="3.4.2" company="mikolka9144" />
+	<!-- Flux Slice: con su propio paquete se instala aparte de P-Slice (el mismo que dice StorageUtil.hx) -->
 	<app if="mobile" unless="PROFILE_BUILD" title="Flux Slice Engine" file="FluxSliceEngine"
-		packageName="com.mikolka9144.pslice" package="com.mikolka9144.pslice" main="Main"
+		packageName="com.darnellpsychfunkin.fluxslice" package="com.darnellpsychfunkin.fluxslice" main="Main"
 		version="3.4.2" company="mikolka9144" />
 	<!--Switch
 	Export with Unique ApplicationID and Icon-->
 	<set name="APP_ID" value="0x0100f6c013bbc000" />
 	<meta build-number="342" />
+	<architecture name="arm64" exclude="armv7" if="android SOLO_ARM64" /> <!-- Flux Slice: solo para celulares de 64 bits (con -DSOLO_ARM64) -->
 	<config type="android" gradle-version="8.10.2" gradle-plugin="8.8.0" ndkVersion="27.3"
 		minimum-sdk-version="26" target-sdk-version="35"  />
 	<!-- NOTE TO SELF: DISABLE THIS IF ISSUES ARE FOUND -->

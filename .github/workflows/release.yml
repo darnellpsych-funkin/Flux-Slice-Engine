@@ -1,0 +1,168 @@
+# Flux Slice: arma la versión de PC y la de Android y las deja en un release en borrador.
+#
+# El borrador solo lo ve quien puede escribir en el repositorio: se prueba y, cuando está bien, se publica desde la página de Releases.
+name: Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ releases ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  HXCPP_CACHE_MB: '20000'
+  GIT_TERMINAL_PROMPT: '0'
+
+jobs:
+  borrador:
+    runs-on: ubuntu-24.04
+    outputs:
+      etiqueta: ${{ steps.borrador.outputs.etiqueta }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: borrador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release/borrador.sh
+
+  windows:
+    needs: borrador
+    runs-on: windows-2022
+    timeout-minutes: 300
+    env:
+      HXCPP_COMPILE_CACHE: C:\hxcpp-cache
+    steps:
+      - name: Git para Windows
+        run: |
+          git config --global core.longpaths true
+          git config --global core.autocrlf false
+          git config --global advice.detachedHead false
+
+      - uses: actions/checkout@v4
+
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.6
+
+      - name: Buscar las librerías guardadas
+        id: librerias
+        uses: actions/cache/restore@v4
+        with:
+          path: .haxelib
+          key: haxelib-windows-1-${{ hashFiles('setup/unix.sh') }}
+
+      - name: Librerías de Haxe
+        if: steps.librerias.outputs.cache-hit != 'true'
+        run: |
+          haxelib newrepo
+          sh ./setup/unix.sh
+          haxelib install hxvlc 2.2.2 --quiet --skip-dependencies
+          haxelib list
+
+      - name: Guardar las librerías
+        if: steps.librerias.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .haxelib
+          key: haxelib-windows-1-${{ hashFiles('setup/unix.sh') }}
+
+      - name: Buscar lo ya compilado
+        uses: actions/cache/restore@v4
+        with:
+          path: C:\hxcpp-cache
+          key: compilado-windows-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: compilado-windows-
+
+      - name: Compilar
+        run: bash .github/release/compilar.sh windows -final
+
+      - name: Guardar lo compilado
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: C:\hxcpp-cache
+          key: compilado-windows-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Al borrador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release/subir_pc.sh export/release/windows/bin "${{ needs.borrador.outputs.etiqueta }}"
+
+  android:
+    needs: borrador
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      HXCPP_COMPILE_CACHE: /home/runner/hxcpp-cache
+    steps:
+      - name: Hacer lugar
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/boost /usr/local/share/powershell /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.6
+
+      - name: Buscar las librerías guardadas
+        id: librerias
+        uses: actions/cache/restore@v4
+        with:
+          path: .haxelib
+          key: haxelib-android-1-${{ hashFiles('setup/mobile.sh') }}
+
+      - name: Librerías de Haxe
+        if: steps.librerias.outputs.cache-hit != 'true'
+        run: |
+          haxelib newrepo
+          bash ./setup/mobile.sh
+          haxelib list
+
+      - name: Guardar las librerías
+        if: steps.librerias.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .haxelib
+          key: haxelib-android-1-${{ hashFiles('setup/mobile.sh') }}
+
+      - name: Buscar lo ya compilado
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/hxcpp-cache
+          key: compilado-android-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: compilado-android-
+
+      - name: Android para Lime
+        run: |
+          ls "$ANDROID_HOME/ndk" "$ANDROID_HOME/build-tools"; echo "$ANDROID_NDK_HOME"
+          haxelib run lime config ANDROID_SDK "$ANDROID_HOME"
+          haxelib run lime config ANDROID_NDK_ROOT "$ANDROID_NDK_HOME"
+          haxelib run lime config JAVA_HOME "$JAVA_HOME_17_X64"
+          haxelib run lime config ANDROID_SETUP true
+
+      - name: Compilar
+        run: bash .github/release/compilar.sh android -final -DSOLO_ARM64
+
+      - name: Guardar lo compilado
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /home/runner/hxcpp-cache
+          key: compilado-android-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Al borrador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/release/subir_android.sh export/release/android/bin/app/build/outputs/apk/release "${{ needs.borrador.outputs.etiqueta }}"
