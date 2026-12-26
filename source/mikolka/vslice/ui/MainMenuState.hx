@@ -70,6 +70,12 @@ class MainMenuState extends MusicBeatState
 		psychVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, RIGHT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		fnfVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 
+		// Flux Slice: el nombre y la versión del engine, arriba de los de P-Slice
+		var fluxVer:FlxText = new FlxText(0, FlxG.height - 36, FlxG.width, '${flux.FluxInfo.NAME} v${flux.FluxInfo.VERSION}', 12);
+		fluxVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		fluxVer.scrollFactor.set();
+		add(fluxVer);
+
 		psychVer.scrollFactor.set();
 		fnfVer.scrollFactor.set();
 		add(psychVer);
