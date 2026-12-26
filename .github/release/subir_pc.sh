@@ -2,6 +2,7 @@
 # subir_pc.sh CARPETA ETIQUETA: hace el zip de Windows y lo pone en el release
 set -e
 . .github/release/datos.sh
+bash .github/release/borrador.sh   # (por si lo borraron mientras se compilaba)
 D="salida/$ARCHIVO-$VERSION"; mkdir -p salida
 cp -r "$1" "$D"; sed "s/@VERSION@/$VERSION/" .github/release/LEEME-PC.txt > "$D/LEEME.txt"
 ls -la "$D"; du -sh "$D"

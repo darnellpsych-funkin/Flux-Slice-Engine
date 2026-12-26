@@ -2,6 +2,7 @@
 # subir_android.sh CARPETA ETIQUETA: revisa el APK y lo pone en el release, con el LEEME en un zip aparte
 set -e
 . .github/release/datos.sh
+bash .github/release/borrador.sh   # (por si lo borraron mientras se compilaba)
 mkdir -p salida; A="$ARCHIVO-$VERSION-android.apk"; ls -la "$1"
 cp "$1"/*.apk "salida/$A"; ls -la salida
 H=$(ls -d "$ANDROID_HOME"/build-tools/3[5-9]* | tail -1)
