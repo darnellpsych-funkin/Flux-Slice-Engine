@@ -186,7 +186,7 @@ class CacheSystem
 			localTrackedAssets.push(key);
 			return currentTrackedAssets.get(key);
 		}
-		var bitmap = __loadBitmap(key, parentFolder);
+		var bitmap = __loadBitmap(key, parentFolder, !allowGPU);
 		return cacheBitmap(key, bitmap, allowGPU);
 	}
 
@@ -217,6 +217,7 @@ class CacheSystem
 			}
 			#end
 		}
+		flux.graphics.FluxDXT.upload(bitmap); // Flux Slice: si es un .astc en DXT, a la memoria de video
 
 		var graph:FlxGraphic = FlxGraphic.fromBitmapData(bitmap, false, key);
 		graph.persist = true;
@@ -325,12 +326,12 @@ class CacheSystem
 		FlxG.bitmap.remove(graphic);
 	}
 
-	private inline static function __loadBitmap(key:String, ?parentFolder:String = null):BitmapData
+	private inline static function __loadBitmap(key:String, ?parentFolder:String = null, pixels:Bool = false):BitmapData
 	{
 		// A ton of stuff uses .png internally, so we fake it for ATSC
 		var intarnalFile = Path.withoutExtension(key);
 		var file:String = getTexturePath(intarnalFile, parentFolder);
-		var bitmap = NativeFileSystem.getBitmap(file);
+		var bitmap = NativeFileSystem.getBitmap(file, pixels);
 		if (bitmap == null)
 		{
 			trace('Bitmap not found: $file | key: $key');
@@ -350,7 +351,7 @@ class CacheSystem
 		function astcGetSharedPath(path:String)
 		{
 			#if ATSC_SUPPORT
-			if (Native.isASTCSupported())
+			if (flux.graphics.FluxDXT.wantsAstc(Paths.getSharedPath('$path.png'))) // Flux Slice: en una PC, si no está el .png
 			{
 				var assetPath = Paths.getSharedPath('$path.astc');
 				if (NativeFileSystem.exists(assetPath))
@@ -363,7 +364,7 @@ class CacheSystem
 		function astcGetFolderPath(file:String, folder:String)
 		{
 			#if ATSC_SUPPORT
-			if (Native.isASTCSupported())
+			if (flux.graphics.FluxDXT.wantsAstc(Paths.getFolderPath('$file.png', folder))) // Flux Slice: en una PC, si no está el .png
 			{
 				var assetPath = Paths.getFolderPath('$file.astc', folder);
 				if (NativeFileSystem.exists(assetPath))
@@ -377,7 +378,7 @@ class CacheSystem
 		function astcModFolders(path:String)
 		{
 			#if ATSC_SUPPORT
-			if (Native.isASTCSupported())
+			if (flux.graphics.FluxDXT.wantsAstc(Paths.modFolders('$path.png'))) // Flux Slice: en una PC, si no está el .png
 			{
 				var assetPath = Paths.modFolders('$path.astc');
 				if (NativeFileSystem.exists(assetPath))

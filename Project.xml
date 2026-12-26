@@ -108,6 +108,7 @@
 	<define name="VIDEOS_ALLOWED" if="desktop || mobile || web" unless="32bits || hl" />
 
 	<!-- Do we want to use ATSC compression?-->
+	<!-- Flux Slice: en la PC los .astc pasan a DXT mientras cargan (source/flux/graphics/FluxDXT.hx) -->
 	<define name="ATSC_SUPPORT" unless="web"/>
 
 	<!-- Enables special crash handler in case you don't trust your players to report issues properly-->
