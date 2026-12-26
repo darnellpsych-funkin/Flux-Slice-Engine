@@ -20,7 +20,6 @@
 	Export with Unique ApplicationID and Icon-->
 	<set name="APP_ID" value="0x0100f6c013bbc000" />
 	<meta build-number="342" />
-	<template path="setup/plantillas" if="android" /> <!-- Flux Slice: para compilar el APK sin Firebase -->
 	<architecture name="arm64" exclude="armv7" if="android SOLO_ARM64" /> <!-- Flux Slice: solo para celulares de 64 bits (con -DSOLO_ARM64) -->
 	<config type="android" gradle-version="8.10.2" gradle-plugin="8.8.0" ndkVersion="27.3"
 		minimum-sdk-version="26" target-sdk-version="35"  />
@@ -475,4 +474,7 @@
 		</section>
 	</section>
 
+
+	<!-- Flux Slice: para compilar el APK sin Firebase. Va al final: así pisa las plantillas de Lime, que entran con las librerías -->
+	<template path="setup/plantillas" if="android" />
 </project>
