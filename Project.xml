@@ -60,6 +60,12 @@
 	<define name="ESCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .escript: EScript de Claudius Jähn -->
 	<define name="MSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .mscript: mscript de Chris Rink -->
 	<define name="GDSCRIPT_ALLOWED" if="desktop || mobile" /> <!-- .gd: GDScript, el lenguaje de Godot Engine (source/flux/langs/gdscript) -->
+	<!-- Flux Slice: el HScript de ALE Psych y el de Infinite Engine, incluidos en source/flux/vendor (sin haxelib) -->
+	<define name="ALE_HSCRIPT_ALLOWED" if="FLUXSCRIPT_ALLOWED" /> <!-- .ale: ALE-HScript, de AlejoGDOfficial (source/flux/vendor/alehscript) -->
+	<define name="HXSCRIPT_ALLOWED" if="FLUXSCRIPT_ALLOWED" /> <!-- .hxscript: hxScript, de MeguminBOT (source/flux/vendor/hxscript) -->
+	<!-- Flux Slice: JavaScript y Python, compilados dentro del juego (el puente está en source/flux/vm). Idea de MultiSlice -->
+	<define name="JAVASCRIPT_ALLOWED" if="FLUXSCRIPT_ALLOWED cpp" /> <!-- .js: QuickJS-ng (source/flux/vendor/quickjs) -->
+	<define name="PYTHON_ALLOWED" if="FLUXSCRIPT_ALLOWED cpp" /> <!-- .py: pocketpy (source/flux/vendor/pocketpy) -->
 	<!-- Flux Slice: los HScript de otros engines, incluidos en source/flux/vendor (sin haxelib) -->
 	<define name="HSCRIPT_IMPROVED_ALLOWED" if="desktop || mobile" /> <!-- .hxs: hscript-improved de Codename Engine (source/flux/vendor/hsimproved) -->
 	<define name="HSCRIPT_PLUS_ALLOWED" if="desktop || mobile" /> <!-- .hsp: hscript-plus (source/flux/vendor/hsplus) -->
@@ -191,6 +197,16 @@
 	<classpath name="source" />
 	<classpath name="source/flux/vendor/moonchart/src" if="MOONCHART_ALLOWED" /> <!-- Flux Slice: Moonchart (paquete moonchart) -->
 	<classpath name="source/flux/vendor/luaj/src" if="LUAJ_ALLOWED" /> <!-- LuaJ (paquete luaj), de github.com/darnellpsych-funkin/luaj -->
+	<classpath name="source/flux/vendor/hxscript/src" if="HXSCRIPT_ALLOWED" /> <!-- hxScript (paquete hxscript), solo el intérprete -->
+	<!-- ALE-HScript (paquete ale.hscript): sus clases y módulos, y qué clases del juego puede extender un script -->
+	<section if="ALE_HSCRIPT_ALLOWED">
+		<classpath name="source/flux/vendor/alehscript/src" />
+		<haxedef name="ALE_HS_CLASSES" value="true" />
+		<haxedef name="ALE_HS_MODULES" value="true" />
+		<haxedef name="ALE_HS_EXTEND_NATIVE_CLASSES" value="true" />
+		<haxedef name="ALE_HS_EXTENDABLE" value="flixel.FlxBasic,flixel.FlxObject,flixel.FlxSprite,flixel.text.FlxText,flixel.FlxCamera,flixel.group.FlxGroup.FlxTypedGroup,flixel.group.FlxSpriteGroup.FlxTypedSpriteGroup,flixel.FlxState,flixel.FlxSubState,flixel.addons.display.FlxBackdrop,backend.MusicBeatState,backend.MusicBeatSubstate,objects.Character,objects.HealthIcon,objects.BGSprite,objects.Alphabet" />
+		<haxeflag name="--macro" value="ale.hscript.macros.Macros.init()" />
+	</section>
 	<classpath name="source/flux/vendor/zsscript/src" if="FLUX_ZS" /> <!-- Flux Slice: el transpilador de ZS a Lua (paquete zsscript) -->
 	<classpath name="source/flux/vendor/sscript/src" if="SSCRIPT_ALLOWED" /> <!-- Flux Slice: SScript (paquetes hscript.SScript, hscriptBase y tea) -->
 	<classpath name="source/flux/vendor/fluxscript/src" if="FLUXSCRIPT_ALLOWED" /> <!-- FluxScript (paquete fluxscript), de github.com/darnellpsych-funkin/FluxScript -->
@@ -432,12 +448,9 @@
 
 	<haxedef name="hscriptPos" if="HSCRIPT_ALLOWED" />
 
-	<!-- Flux Slice: las clases de Haxe que los .hxs (hscript-improved) usan sin que el juego las use -->
-	<haxeflag name="--macro" value="keep('IntIterator')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
-	<haxeflag name="--macro" value="keep('EReg')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
-	<haxeflag name="--macro" value="keep('StringTools')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
-	<haxeflag name="--macro" value="keep('Lambda')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
-	<haxeflag name="--macro" value="keep('DateTools')" if="HSCRIPT_IMPROVED_ALLOWED || FLUX_VSLICE_SCRIPTS" />
+	<!-- Flux Slice: las clases de Haxe van enteras. Los scripts las usan por reflexión (Json.parse, StringTools, Lambda...), y si no
+	     el compilador saca las funciones que el juego no usa: en el juego compilado daban "Null Function Pointer" -->
+	<haxeflag name="-dce no" />
 
 	<!-- _________________________________ Custom _______________________________ -->
 

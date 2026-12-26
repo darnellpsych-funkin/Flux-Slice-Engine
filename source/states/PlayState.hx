@@ -4271,7 +4271,7 @@ public function characterBopper(beat:Int):Void
 public function playerDance():Void
 {
 	var anim:String = boyfriend.getAnimationName();
-	if (boyfriend.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / FlxG.sound.music.pitch #end) * boyfriend.singDuration
+	if (boyfriend.holdTimer > Conductor.stepCrochet * (0.0011 #if FLX_PITCH / (FlxG.sound.music != null ? FlxG.sound.music.pitch : 1) #end) * boyfriend.singDuration
 		&& anim.startsWith('sing') && !anim.endsWith('miss'))
 		boyfriend.dance();
 }
@@ -4444,7 +4444,7 @@ public function callOnFluxScripts(funcToCall:String, args:Array<Dynamic> = null,
 	if (!excludeValues.contains(LuaUtils.Function_Continue))
 		excludeValues.push(LuaUtils.Function_Continue);
 
-	// los lenguajes propios de Flux reciben también el número: onBeatHit(beat) (en Psych estas no llevan nada)
+	// algunos lenguajes de Flux reciben también el número: onBeatHit(beat) (en Psych estas no llevan nada)
 	var count:Array<Dynamic> = args.length > 0 ? null : switch (funcToCall)
 	{
 		case 'onStepHit': [curStep];
@@ -4464,7 +4464,7 @@ public function callOnFluxScripts(funcToCall:String, args:Array<Dynamic> = null,
 		if (exclusions.contains(script.origin) || !script.exists(funcToCall))
 			continue;
 
-		var myValue:Dynamic = script.call(funcToCall, (count != null && script is flux.scripting.FluxLangScript) ? count : args);
+		var myValue:Dynamic = script.call(funcToCall, (count != null && script.wantsCount()) ? count : args);
 		if ((myValue == LuaUtils.Function_StopHScript || myValue == LuaUtils.Function_StopAll) && !excludeValues.contains(myValue) && !ignoreStops)
 		{
 			returnVal = myValue;
