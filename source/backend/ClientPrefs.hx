@@ -40,6 +40,22 @@ import states.InitState;
 	public var holdSkin:String = 'Vanilla';
 	public var splashAlpha:Float = 0.6;
 	public var holdSplashAlpha:Float = 0.6;
+
+	// Flux Slice: SK Options (source/flux/options; los de optimización se llaman igual que en JS Engine y SKEngine)
+	public var noteSplashes:Bool = true;
+	public var holdSplashes:Bool = true;
+	public var charsAndBG:Bool = true;
+	public var ratingPopups:Bool = true;
+	public var comboPopups:Bool = true;
+	public var opponentLightStrum:Bool = true;
+	public var playerLightStrum:Bool = true;
+	public var botLightStrum:Bool = true;
+	public var maxNotes:Int = 0;
+	public var lessBotLag:Bool = false;
+	public var noSpawnFunc:Bool = false;
+	public var noHitFuncs:Bool = false;
+	public var enableGC:Bool = true;
+
 	public var lowQuality:Bool = false;
 	public var shaders:Bool = true;
 	public var cacheOnGPU:Bool = #if !switch false #else true #end; //From Stilic (I think he hates us actually)
