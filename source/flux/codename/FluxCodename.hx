@@ -32,7 +32,7 @@ class FluxCodename
 		}
 		catch (e:Dynamic)
 		{
-			trace('[Flux Codename] No se pudo leer $path: $e');
+			trace('[SK Codename] No se pudo leer $path: $e');
 			return null;
 		}
 	}

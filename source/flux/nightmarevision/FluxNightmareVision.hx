@@ -420,7 +420,7 @@ class FluxNightmareVision
 		}
 		catch (e:Dynamic)
 		{
-			trace('[Flux NightmareVision] meta.json inválido: $path ($e)');
+			trace('[SK NightmareVision] meta.json inválido: $path ($e)');
 		}
 		#end
 		return null;

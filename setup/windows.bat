@@ -22,7 +22,7 @@ haxelib install tjson 1.4.0 --quiet --skip-dependencies
 haxelib install hxdiscord_rpc 1.2.4 --quiet
 haxelib install hxvlc 2.2.2 --quiet --skip-dependencies
 
-:: Flux Slice: los lenguajes de Flux que vienen en librerias (RuleScript necesita hscript 2.6.0, no la 2.7)
+:: SK Slice: los lenguajes de SKEngine que vienen en librerias (RuleScript necesita hscript 2.6.0, no la 2.7)
 haxelib install hscript 2.6.0 --quiet --skip-dependencies
 haxelib install rulescript 0.2.0 --quiet --skip-dependencies
 haxelib install nxscript 0.5.8 --quiet

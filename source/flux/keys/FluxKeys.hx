@@ -122,7 +122,7 @@ class FluxKeys
 		if (!enabled) wanted = 4; // Flux Slice: en el celular siempre 4 teclas
 		setKeys(wanted != null ? wanted : chartCount);
 		if (current != 4 || chartCount != 4)
-			trace('[Flux multi-keys] chart de ${chartCount}K, se juega en ${current}K');
+			trace('[SK multi-keys] chart de ${chartCount}K, se juega en ${current}K');
 
 		var names:Array<String> = bindNames(current);
 		resetBlocked = false;
@@ -145,7 +145,7 @@ class FluxKeys
 		if (chartCount == current) return song.notes;
 		var start:Float = haxe.Timer.stamp();
 		var result:Array<Dynamic> = FluxKeysData.convertSections(cast song.notes, chartCount, current);
-		trace('[Flux multi-keys] chart convertido de ${chartCount}K a ${current}K en ${Math.round((haxe.Timer.stamp() - start) * 1000)} ms');
+		trace('[SK multi-keys] chart convertido de ${chartCount}K a ${current}K en ${Math.round((haxe.Timer.stamp() - start) * 1000)} ms');
 		return cast result;
 	}
 

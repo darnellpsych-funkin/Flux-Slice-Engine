@@ -115,8 +115,8 @@ enum abstract StorageType(String) from String to String
 {
 	final forcedPath = '/storage/emulated/0/';
 	// Flux Slice: su propia carpeta, para que no se mezcle con la de P-Slice
-	final packageNameLocal = 'com.darnellpsychfunkin.fluxslice';
-	final fileLocal = 'FluxSliceEngine';
+	final packageNameLocal = 'com.darnellpsychfunkin.skslice';
+	final fileLocal = 'SKSliceEngine';
 
 	//* Important note
 	// These hold cached directories from methods 

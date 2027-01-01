@@ -1375,7 +1375,7 @@ class VSMissing
 {
 	public function new()
 	{
-		throw 'Este tipo de V-Slice todavía no existe en Flux Engine';
+		throw 'Este tipo de V-Slice todavía no existe en SKEngine';
 	}
 }
 #end

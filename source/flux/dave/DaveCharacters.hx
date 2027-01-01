@@ -389,7 +389,7 @@ class DaveCharacters
 			}
 			catch (e:Dynamic)
 			{
-				trace('[Flux Dave Engine] no se pudo crear el personaje $id: $e');
+				trace('[SK Dave Engine] no se pudo crear el personaje $id: $e');
 			}
 			FluxDaveStage.quiet = false;
 		}

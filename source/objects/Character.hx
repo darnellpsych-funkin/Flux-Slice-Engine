@@ -560,7 +560,7 @@ class Character extends FlxSprite
 			case 'packer':
 				frames = Paths.getPackerAtlas(assetPath);
 			case 'animateatlas' | 'multianimateatlas':
-				trace('[Flux V-Slice] $curCharacter: los personajes "$renderType" todavía no funcionan en Flux');
+				trace('[SK V-Slice] $curCharacter: los personajes "$renderType" todavía no funcionan en SKEngine');
 				frames = Paths.getMultiAtlas(keys);
 			default:
 				frames = Paths.getMultiAtlas(keys);

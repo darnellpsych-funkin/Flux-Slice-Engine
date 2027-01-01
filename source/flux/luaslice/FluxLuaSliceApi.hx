@@ -1982,7 +1982,7 @@ class FluxLuaSliceApi
 			'getLuaMenuSelected'
 		])
 			ls.add(name, function(a) {
-				ls.warnOnce(name, '$name de LuaSlice todavía no está en Flux');
+				ls.warnOnce(name, '$name de LuaSlice todavía no está en SKEngine');
 				return false;
 			});
 	}
