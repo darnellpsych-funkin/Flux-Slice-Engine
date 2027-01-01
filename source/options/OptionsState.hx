@@ -16,6 +16,7 @@ class OptionsState extends MusicBeatState
 		'Gameplay',
 		'P-Slice Options',
 		'V-Slice Options',
+		'SK Options', // Flux Slice: splashes y optimización (source/flux/options)
 		#if TRANSLATIONS_ALLOWED  'Language', #end
 		#if (TOUCH_CONTROLS_ALLOWED || mobile)'Mobile Options' #end
 	];
@@ -60,6 +61,8 @@ class OptionsState extends MusicBeatState
 				openSubState(new PSliceSubState());
 			case 'V-Slice Options':
 				openSubState(new VSliceSubState());
+			case 'SK Options': // Flux Slice
+				openSubState(new flux.options.SKOptionsSubState());
 			#if (TOUCH_CONTROLS_ALLOWED || mobile)
 			case 'Mobile Options':
 				openSubState(new mobile.options.MobileOptionsSubState());

@@ -382,6 +382,12 @@ class PlayState extends MusicBeatState
 		FlxG.cameras.add(camOther, false);
 		FlxG.cameras.add(luaTpadCam, false);
 
+		// Flux Slice: SK Options
+		if(!ClientPrefs.data.charsAndBG) camGame.visible = false; // solo se ve el HUD
+		showRating = ClientPrefs.data.ratingPopups;
+		showComboNum = ClientPrefs.data.comboPopups;
+		#if cpp if(!ClientPrefs.data.enableGC) cpp.vm.Gc.enable(false); #end // vuelve en destroy()
+
 		persistentUpdate = true;
 		persistentDraw = true;
 
@@ -2271,20 +2277,24 @@ override public function update(elapsed:Float)
 		if (unspawnNotes[0].multSpeed < 1)
 			time /= unspawnNotes[0].multSpeed;
 
-		while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time)
+		// Flux Slice: SK Options > "Máximo de notas en pantalla" (0 = sin límite)
+		while (unspawnNotes.length > 0 && unspawnNotes[0].strumTime - Conductor.songPosition < time && (ClientPrefs.data.maxNotes <= 0 || notes.length < ClientPrefs.data.maxNotes))
 		{
 			var dunceNote:Note = unspawnNotes[0];
 			notes.insert(0, dunceNote);
 			dunceNote.spawned = true;
 
-			callOnLuas('onSpawnNote', [
-				notes.members.indexOf(dunceNote),
-				dunceNote.noteData,
-				dunceNote.noteType,
-				dunceNote.isSustainNote,
-				dunceNote.strumTime
-			]);
-			callOnHScript('onSpawnNote', [dunceNote]);
+			if (!ClientPrefs.data.noSpawnFunc) // Flux Slice: SK Options > "Sin onSpawnNote en los scripts"
+			{
+				callOnLuas('onSpawnNote', [
+					notes.members.indexOf(dunceNote),
+					dunceNote.noteData,
+					dunceNote.noteType,
+					dunceNote.isSustainNote,
+					dunceNote.strumTime
+				]);
+				callOnHScript('onSpawnNote', [dunceNote]);
+			}
 			#if FLUX_VSLICE_SCRIPTS FluxVSliceModules.onNoteIncoming(this, dunceNote); #end // Flux Slice
 
 			var index:Int = unspawnNotes.indexOf(dunceNote);
@@ -3402,7 +3412,9 @@ private function popUpScore(note:Note = null):Void
 	note.rating = daRating.name;
 	score = daRating.score;
 
-	if (daRating.noteSplash && !note.noteSplashData.disabled)
+	// Flux Slice: SK Options > "Menos lag con botplay" (sin splashes ni calificaciones con botplay)
+	var lessLag:Bool = cpuControlled && ClientPrefs.data.lessBotLag;
+	if (daRating.noteSplash && !note.noteSplashData.disabled && !lessLag)
 		spawnNoteSplashOnNote(note);
 
 	if (!practiceMode && !cpuControlled)
@@ -3415,6 +3427,10 @@ private function popUpScore(note:Note = null):Void
 			RecalculateRating(false);
 		}
 	}
+
+	// Flux Slice: si no se va a ver la calificación, el combo ni los números, no se crean sus sprites
+	if (lessLag || (!showRating && !showCombo && !showComboNum))
+		return;
 
 	var uiPrefix:String = "";
 	var uiPostfix:String = '';
@@ -3890,13 +3906,14 @@ function noteMissCommon(direction:Int, note:Note = null)
 
 function opponentNoteHit(note:Note):Void
 {
-	var result:Dynamic = callOnLuas('opponentNoteHitPre', [
+	// Flux Slice: SK Options > "Sin eventos de notas en los scripts" (noHitFuncs)
+	var result:Dynamic = ClientPrefs.data.noHitFuncs ? null : callOnLuas('opponentNoteHitPre', [
 		notes.members.indexOf(note),
 		Math.abs(note.noteData),
 		note.noteType,
 		note.isSustainNote
 	]);
-	if (result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
+	if (!ClientPrefs.data.noHitFuncs && result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
 		result = callOnHScript('opponentNoteHitPre', [note]);
 
 	if (result == LuaUtils.Function_Stop)
@@ -3939,17 +3956,18 @@ function opponentNoteHit(note:Note):Void
 
 	if (opponentVocals.length <= 0)
 		vocals.volume = 1;
-	strumPlayAnim(true, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
+	if (ClientPrefs.data.opponentLightStrum) // Flux Slice: SK Options
+		strumPlayAnim(true, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
 	note.hitByOpponent = true;
 
 	stagesFunc(function(stage:BaseStage) stage.opponentNoteHit(note));
-	var result:Dynamic = callOnLuas('opponentNoteHit', [
+	var result:Dynamic = ClientPrefs.data.noHitFuncs ? null : callOnLuas('opponentNoteHit', [ // Flux Slice: noHitFuncs
 		notes.members.indexOf(note),
 		Math.abs(note.noteData),
 		note.noteType,
 		note.isSustainNote
 	]);
-	if (result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
+	if (!ClientPrefs.data.noHitFuncs && result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
 		callOnHScript('opponentNoteHit', [note]);
 
 	spawnHoldSplashOnNote(note);
@@ -3969,8 +3987,9 @@ public function goodNoteHit(note:Note):Void
 	var leData:Int = Math.round(Math.abs(note.noteData));
 	var leType:String = note.noteType;
 
-	var result:Dynamic = callOnLuas('goodNoteHitPre', [notes.members.indexOf(note), leData, leType, isSus]);
-	if (result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
+	// Flux Slice: SK Options > "Sin eventos de notas en los scripts" (noHitFuncs)
+	var result:Dynamic = ClientPrefs.data.noHitFuncs ? null : callOnLuas('goodNoteHitPre', [notes.members.indexOf(note), leData, leType, isSus]);
+	if (!ClientPrefs.data.noHitFuncs && result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
 		result = callOnHScript('goodNoteHitPre', [note]);
 
 	if (result == LuaUtils.Function_Stop)
@@ -4029,10 +4048,10 @@ public function goodNoteHit(note:Note):Void
 		if (!cpuControlled)
 		{
 			var spr = playerStrums.members[note.noteData];
-			if (spr != null)
+			if (spr != null && ClientPrefs.data.playerLightStrum) // Flux Slice: SK Options
 				spr.playAnim('confirm', true);
 		}
-		else
+		else if (ClientPrefs.data.botLightStrum) // Flux Slice: SK Options
 			strumPlayAnim(false, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
 		vocals.volume = 1;
 
@@ -4076,8 +4095,8 @@ public function goodNoteHit(note:Note):Void
 	}
 
 	stagesFunc(function(stage:BaseStage) stage.goodNoteHit(note));
-	var result:Dynamic = callOnLuas('goodNoteHit', [notes.members.indexOf(note), leData, leType, isSus]);
-	if (result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
+	var result:Dynamic = ClientPrefs.data.noHitFuncs ? null : callOnLuas('goodNoteHit', [notes.members.indexOf(note), leData, leType, isSus]); // Flux Slice: noHitFuncs
+	if (!ClientPrefs.data.noHitFuncs && result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll)
 		callOnHScript('goodNoteHit', [note]);
 	spawnHoldSplashOnNote(note);
 	if (!note.isSustainNote)
@@ -4093,7 +4112,7 @@ public function invalidateNote(note:Note):Void
 
 public function spawnHoldSplashOnNote(note:Note)
 {
-	if (ClientPrefs.data.holdSplashAlpha <= 0)
+	if (ClientPrefs.data.holdSplashAlpha <= 0 || !ClientPrefs.data.holdSplashes) // Flux Slice: SK Options
 		return;
 
 	if (note != null)
@@ -4114,7 +4133,7 @@ public function spawnHoldSplash(note:Note)
 
 public function spawnNoteSplashOnNote(note:Note)
 {
-	if (note != null)
+	if (note != null && ClientPrefs.data.noteSplashes) // Flux Slice: SK Options
 	{
 		var strum:StrumNote = playerStrums.members[note.noteData];
 		if (strum != null)
@@ -4132,6 +4151,7 @@ public function spawnNoteSplash(note:Note, strum:StrumNote)
 
 override function destroy()
 {
+	#if cpp cpp.vm.Gc.enable(true); #end // Flux Slice: el recolector de basura vuelve al salir de la canción (SK Options)
 	#if FLUX_LUASLICE flux.luaslice.FluxLuaSlice.endGameplay(this); #end // Flux Slice: onDestroy de los scripts de LuaSlice
 	if (psychlua.CustomSubstate.instance != null)
 	{

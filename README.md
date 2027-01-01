@@ -8,6 +8,15 @@ Antes se llamaba **Flux Slice Engine**. Es el mismo engine: los mods, los `.flux
 
 Fork de [P-Slice Engine](https://github.com/Psych-Slice/P-Slice) (el cruce de Psych Engine y V-Slice de mikolka9144) con lo de [SKEngine](https://github.com/darnellpsych-funkin/FNF-SKEngine). P-Slice sigue igual; lo que suma SKEngine está en `source/flux` y los cambios en el código de P-Slice están marcados con `// Flux Slice:`, el nombre de antes. Más abajo está el README original de P-Slice.
 
+## SK Options
+
+*Opciones > SK Options* junta las opciones propias de este engine. Todas empiezan como en P-Slice.
+
+- **Splashes de notas** y **Splashes de holds**: el destello al pegar una nota muy bien y el brillo de las notas largas, cada uno por separado. (Su transparencia se cambia en *Visuals*.)
+- **Para computadoras y teléfonos lentos:** sin personajes ni escenario (es la que más ayuda), sin calificaciones, sin números de combo, sin la luz de las flechas, un máximo de notas en pantalla, menos lag con botplay, sin avisar de cada nota a los scripts y sin el recolector de basura en las canciones. Son las de [SKEngine](https://github.com/darnellpsych-funkin/FNF-SKEngine), que las tomó de [JS Engine](https://github.com/JordanSantiagoYT/FNF-JS-Engine) (Apache 2.0).
+
+Además, los personajes que se cargan antes de tiempo (`alpha = 0.00001`) se dibujan una sola vez, no en todos los cuadros.
+
 ## FluxScript
 
 [FluxScript](https://github.com/darnellpsych-funkin/FluxScript) es el addon de HScript de SKEngine (viene incluido en `source/flux/vendor/fluxscript`, no hay que instalar nada). Se escribe como un `.hx` de Psych y además tiene:
