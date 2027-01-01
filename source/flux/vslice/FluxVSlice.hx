@@ -90,7 +90,7 @@ class FluxVSlice
 		}
 		catch (e:Dynamic)
 		{
-			trace('[Flux V-Slice] Error al cargar $id ($diff): $e');
+			trace('[SK V-Slice] Error al cargar $id ($diff): $e');
 			return null;
 		}
 	}

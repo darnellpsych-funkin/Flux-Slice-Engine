@@ -47,7 +47,7 @@ class CodenameWeeks
 				}
 				catch (e:Dynamic)
 				{
-					trace('[Flux Codename] Error en la semana $weeksDir$id.xml: $e');
+					trace('[SK Codename] Error en la semana $weeksDir$id.xml: $e');
 				}
 			}
 		}

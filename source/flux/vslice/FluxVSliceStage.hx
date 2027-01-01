@@ -461,7 +461,7 @@ class FluxVSliceStage
 				case 'packer':
 					prop.frames = Paths.getPackerAtlas(assetPath);
 				case 'animateatlas':
-					trace('[Flux V-Slice] escenario $id: el prop "${prop.name}" usa animateatlas, que todavía no funciona en Flux');
+					trace('[SK V-Slice] escenario $id: el prop "${prop.name}" usa animateatlas, que todavía no funciona en SKEngine');
 					return null;
 				default:
 					prop.frames = Paths.getSparrowAtlas(assetPath);
@@ -477,7 +477,7 @@ class FluxVSliceStage
 			var graphic = Paths.image(assetPath);
 			if (graphic == null)
 			{
-				trace('[Flux V-Slice] escenario $id: no se encontró la imagen "$assetPath"');
+				trace('[SK V-Slice] escenario $id: no se encontró la imagen "$assetPath"');
 				return null;
 			}
 			prop.loadGraphic(graphic);
@@ -485,7 +485,7 @@ class FluxVSliceStage
 		}
 		if (prop.frames == null || prop.frames.numFrames == 0)
 		{
-			trace('[Flux V-Slice] escenario $id: no se pudo cargar "$assetPath"');
+			trace('[SK V-Slice] escenario $id: no se pudo cargar "$assetPath"');
 			return null;
 		}
 

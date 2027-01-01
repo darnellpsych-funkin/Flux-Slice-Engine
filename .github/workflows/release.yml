@@ -1,4 +1,4 @@
-# Flux Slice: arma la versión de PC y la de Android y las deja en un release en borrador.
+# SK Slice: arma la versión de PC y la de Android y las deja en un release en borrador.
 #
 # El borrador solo lo ve quien puede escribir en el repositorio: se prueba y, cuando está bien, se publica desde la página de Releases.
 name: Release

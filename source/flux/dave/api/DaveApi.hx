@@ -307,7 +307,7 @@ class DaveVoidBGSprite extends DaveBGSprite
 			}
 			catch (e:Dynamic)
 			{
-				trace('[Flux Dave Engine] VoidBGSprite sin shader: $e');
+				trace('[SK Dave Engine] VoidBGSprite sin shader: $e');
 				glitchShader = null;
 			}
 		}

@@ -251,7 +251,7 @@ class FluxVSliceModules
 			log('Módulos de Dave Engine: ' + daveModules.join(', '));
 		#end
 		if (ignored.length > 0)
-			log('Clases que Flux todavía no usa (por ahora módulos, tipos de nota, eventos, substates y lo de Dave Engine): ' + ignored.join(', '));
+			log('Clases que SKEngine todavía no usa (por ahora módulos, tipos de nota, eventos, substates y lo de Dave Engine): ' + ignored.join(', '));
 
 		callEvent(new ScriptEvent(ScriptEventType.CREATE));
 	}
@@ -395,7 +395,7 @@ class FluxVSliceModules
 			if (!missingReported.exists(key))
 			{
 				missingReported.set(key, true);
-				log('${info != null ? info.file : typeName} usa cosas de V-Slice que Flux todavía no tiene: ${interp.missingTypes.join(', ')} (esas partes no van a funcionar).');
+				log('${info != null ? info.file : typeName} usa cosas de V-Slice que SKEngine todavía no tiene: ${interp.missingTypes.join(', ')} (esas partes no van a funcionar).');
 			}
 		}
 		return script;

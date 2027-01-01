@@ -5,6 +5,6 @@ package flux;
  */
 class FluxInfo
 {
-	public static final NAME:String = 'Flux Slice Engine';
+	public static final NAME:String = 'SK Slice Engine';
 	public static final VERSION:String = '0.1.0';
 }
